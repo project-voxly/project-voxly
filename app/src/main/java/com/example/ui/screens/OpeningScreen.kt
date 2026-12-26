@@ -67,6 +67,7 @@ import com.example.data.UserProgress
 import com.example.ui.components.TactileButton
 import com.example.ui.components.liquidGlassBackdrop
 import com.example.ui.components.luxuryMetallicBorder
+import com.example.ui.components.voxlyPrismBorder
 import com.example.ui.theme.LocalLingoColors
 
 @Composable
@@ -182,24 +183,25 @@ fun OpeningScreen(
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(36.dp),
-                        color = Color(0xFF131930),
+                        shape = RoundedCornerShape(38.dp),
+                        color = Color(0xFFF8F9FC),
                         shadowElevation = 18.dp,
                         modifier = Modifier
-                            .size(148.dp)
-                            .luxuryMetallicBorder(
-                                accent = lingoColors.amberGold,
-                                width = 1.6.dp,
-                                shape = RoundedCornerShape(36.dp),
-                                topHighlightAlpha = 0.72f
+                            .size(176.dp)
+                            .voxlyPrismBorder(
+                                width = 2.dp,
+                                shape = RoundedCornerShape(38.dp),
+                                alpha = 0.9f
                             )
                             .testTag("opening_logo_image")
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                            contentDescription = "LingoHop",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
+                            painter = painterResource(id = R.drawable.ic_logo_voxly_full),
+                            contentDescription = "Voxly",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(12.dp)
                         )
                     }
 
@@ -212,7 +214,7 @@ fun OpeningScreen(
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = (-0.6).sp,
-                            color = Color(0xFFFFF8F1),
+                            color = Color(0xFFF5F7FF),
                             textAlign = TextAlign.Center
                         )
                         Text(

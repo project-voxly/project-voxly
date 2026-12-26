@@ -32,11 +32,13 @@ import com.example.data.ForumCategory
 import com.example.data.ForumPostDoc
 import com.example.data.HeartSystemLogic
 import com.example.data.LeaderboardEntryDoc
+import com.example.data.LeagueTier
 import com.example.data.LessonData
 import com.example.data.LessonIcon
 import com.example.data.ListeningExercise
 import com.example.data.ListeningMode
 import com.example.data.MultipleChoiceExercise
+import com.example.data.PendingLeagueReward
 import com.example.data.PlanTier
 import com.example.data.ProfileAvatarPreset
 import com.example.data.ProgressRepository
@@ -250,7 +252,7 @@ data class LingoUiState(
         GeminiChatMessage(
             id = "welcome_agent",
             isUser = false,
-            text = "Merhaba! Ben LingoHop Agent. Dil bilgisi soruları, kelime anlamları, Mağaza paketleri veya uygulama kullanımı hakkında bana her şeyi sorabilirsin!"
+            text = "Merhaba! Ben Voxly Rehber. Dil bilgisi, kelime anlamları, mağaza paketleri veya uygulama kullanımı hakkında istediğini sorabilirsin."
         )
     ),
     val geminiHelpState: GeminiHelpState = GeminiHelpState.Idle,
@@ -261,7 +263,7 @@ data class LingoUiState(
         GeminiChatMessage(
             id = "hoppy_welcome",
             isUser = false,
-            text = "Selam dostum! Ben maskot Hoppy 🐦 Bugün hangi kelimeyi veya ifadeyi birlikte öğrenelim?"
+            text = "Selam! Ben Hoppy. Bugün hangi kelimeyi veya kalıbı birlikte çalışalım?"
         )
     ),
     val mascotChatState: GeminiHelpState = GeminiHelpState.Idle,
@@ -511,6 +513,54 @@ class LingoViewModel(
                 activeHubSubTab = HubSubTab.LEADERBOARD,
                 leaderboardClubsMode = true
             )
+        }
+    }
+
+    fun openLeaderboardTab() {
+        _uiState.update {
+            it.copy(
+                destination = AppDestination.MainTabs,
+                activeTab = MainTab.HUB,
+                activeHubSubTab = HubSubTab.LEADERBOARD,
+                leaderboardClubsMode = false
+            )
+        }
+    }
+
+    fun handleWidgetDestination(destination: String?) {
+        when (destination) {
+            "mascot" -> openMascotTab()
+            "league" -> openLeaderboardTab()
+            "learn" -> selectTab(MainTab.LEARN)
+        }
+    }
+
+    fun claimWeeklyLeagueReward(reward: PendingLeagueReward) {
+        viewModelScope.launch {
+            val claimed = progressRepository.claimWeeklyLeagueReward(reward)
+            if (!claimed) return@launch
+            soundEngine.playLessonComplete()
+            val updated = progressRepository.progressFlow.first()
+            if (cloudRepo != null && currentUserId != null) {
+                cloudRepo.syncProgressToCloud(
+                    updated,
+                    currentProfileOrNull(),
+                    xpDelta = reward.xpReward.toLong()
+                )
+            }
+            val isTr = AppUiLanguage.fromCode(updated.appUiLanguage) == AppUiLanguage.TR
+            val targetTierName = if (isTr) reward.promotedTo.labelTr else reward.promotedTo.labelEn
+            val message = if (isTr) {
+                "Haftalık Lig Sandığı açıldı! +${reward.xpReward} XP, +${reward.coinsReward} Altın • $targetTierName"
+            } else {
+                "Weekly League Chest claimed! +${reward.xpReward} XP, +${reward.coinsReward} Gold • $targetTierName"
+            }
+            _uiState.update {
+                it.copy(
+                    socialStatusMessage = message,
+                    socialErrorMessage = null
+                )
+            }
         }
     }
 
@@ -1141,22 +1191,22 @@ class LingoViewModel(
                     }
                 } else {
                     _uiState.update {
-                        it.copy(geminiHelpState = GeminiHelpState.Error("LingoHop Agent boş yanıt döndürdü. Lütfen tekrar dene."))
+                        it.copy(geminiHelpState = GeminiHelpState.Error("Voxly Rehber boş yanıt döndürdü. Lütfen tekrar dene."))
                     }
                 }
             } catch (e: TimeoutCancellationException) {
-                Log.e("LingoViewModel", "LingoHop Agent help request timed out", e)
+                Log.e("LingoViewModel", "Voxly Rehber help request timed out", e)
                 _uiState.update {
                     it.copy(geminiHelpState = GeminiHelpState.Error("Yanıt zaman aşımına uğradı. Lütfen tekrar dene."))
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("LingoViewModel", "LingoHop Agent help failed", e)
+                Log.e("LingoViewModel", "Voxly Rehber help failed", e)
                 _uiState.update {
                     it.copy(
                         geminiHelpState = GeminiHelpState.Error(
-                            e.localizedMessage ?: "LingoHop Agent yanıtı alınamadı."
+                            e.localizedMessage ?: "Voxly Rehber yanıtı alınamadı."
                         )
                     )
                 }
@@ -1171,7 +1221,7 @@ class LingoViewModel(
                     GeminiChatMessage(
                         id = "welcome_agent",
                         isUser = false,
-                        text = "Sohbet sıfırlandı! LingoHop Agent olarak dil öğrenimi, mini oyunlar veya özellikler hakkında sorularını bekliyorum."
+                        text = "Sohbet yenilendi! Dil öğrenimi, oyunlar veya uygulama özellikleri hakkında istediğini sorabilirsin."
                     )
                 ),
                 geminiHelpState = GeminiHelpState.Idle

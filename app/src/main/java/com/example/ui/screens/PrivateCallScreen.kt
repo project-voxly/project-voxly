@@ -640,7 +640,7 @@ private fun PrivateCallFullContent(
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "lingohop",
+                            text = "voxly",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color.White

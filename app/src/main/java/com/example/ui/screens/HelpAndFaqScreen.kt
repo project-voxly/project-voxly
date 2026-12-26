@@ -77,7 +77,7 @@ private val faqItems = listOf(
     FaqEntry(
         id = "faq_pro",
         question = "Mağaza abonelikleri, Plus, Pro ve Özel Ders ücretli mi?",
-        answer = "Evet! Maskot Hoppy ile 1'e 1 Özel Ders Pass aylık ₺15, LingoHop Plus Gamepass enflasyon güncellemeli aylık ₺59 (10 kişilik kulüp ve 1.5x XP) ve Premium Pro Gamepass aylık ₺119 (sınırsız kulüp, 2x Kulüp Puanı + Özel Ders dahil) olarak Google Play Store üzerinden sunulur."
+        answer = "Evet! Özel Ders Pass aylık ₺15, Voxly Plus Gamepass aylık ₺59 (10 kişilik kulüp ve 1.5x XP) ve Premium Pro Gamepass aylık ₺119 (sınırsız kulüp, 2x Kulüp Puanı + Özel Ders dahil) olarak Google Play Store üzerinden sunulur."
     ),
     FaqEntry(
         id = "faq_play",
@@ -157,13 +157,13 @@ fun HelpAndFaqScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "LingoHop Agent & SSS",
+                            text = "Voxly Rehber & SSS",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White
                         )
                         Text(
-                            text = "Canlı LingoHop Agent koçu + Sıkça Sorulan Sorular",
+                            text = "Çalışma koçu + Sıkça Sorulan Sorular",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.78f)
                         )
@@ -195,7 +195,7 @@ fun HelpAndFaqScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     HelpModePill(
-                        label = "LingoHop Agent",
+                        label = "Voxly Rehber",
                         selected = selectedMode == 0,
                         onClick = { selectedMode = 0 },
                         modifier = Modifier
@@ -324,7 +324,7 @@ private fun GeminiHelpPluginContent(
                         ) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                             Text(
-                                text = "LingoHop Agent düşünüyor...",
+                                text = "Yazıyor...",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = lingoColors.royalBlue
                             )
@@ -419,7 +419,7 @@ private fun GeminiHelpPluginContent(
                     OutlinedTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
-                        placeholder = { Text("LingoHop Agent'a bir soru sor...") },
+                        placeholder = { Text("Bir soru sor veya konu yaz...") },
                         singleLine = true,
                         enabled = !isBusy,
                         shape = RoundedCornerShape(14.dp),
@@ -501,7 +501,7 @@ private fun GeminiBubble(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "LingoHop Agent",
+                            text = "Voxly Rehber",
                             style = MaterialTheme.typography.labelSmall,
                             color = lingoColors.royalBlue
                         )
@@ -556,7 +556,7 @@ private fun FaqListContent(
                             color = Color.White
                         )
                         Text(
-                            text = "Yanıtını bulamazsan LingoHop Agent sekmesine geç!",
+                            text = "Yanıtını bulamazsan Voxly Rehber sekmesinden sorabilirsin.",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.88f)
                         )
@@ -626,7 +626,7 @@ private fun FaqListContent(
                 ) {
                     Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("LİNGOHOP AGENT'A SOR")
+                    Text("VOXLY REHBER'E SOR")
                 }
 
                 TactileButton(

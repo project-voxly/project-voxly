@@ -19,10 +19,10 @@ import org.robolectric.annotation.Config
 class ExampleRobolectricTest {
 
     @Test
-    fun `app name matches LingoHop`() {
+    fun `app name matches Voxly`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
-        assertEquals("LingoHop", appName)
+        assertEquals("Voxly", appName)
     }
 
     @Test

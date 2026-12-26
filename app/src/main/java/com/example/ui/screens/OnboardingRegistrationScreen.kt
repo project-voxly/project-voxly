@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.TactileButton
+import com.example.ui.components.voxlyPrismBrush
 import com.example.ui.theme.LocalLingoColors
 import kotlinx.coroutines.delay
 
@@ -214,15 +215,21 @@ fun OnboardingRegistrationScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                                    contentDescription = "LingoHop Logosu",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(66.dp)
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .background(Color(0xFF171A3D))
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = Color(0xFFF8F9FC),
+                                    border = BorderStroke(1.5.dp, voxlyPrismBrush()),
+                                    modifier = Modifier.size(66.dp)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.ic_logo_voxly_mark),
+                                        contentDescription = "Voxly Logosu",
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(9.dp)
+                                    )
+                                }
                                 Column(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                     modifier = Modifier.weight(1f)

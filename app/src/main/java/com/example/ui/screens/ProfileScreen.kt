@@ -353,7 +353,7 @@ fun ProfileScreen(
                                         Text(
                                             text = when {
                                                 isPro -> "PRO GAMEPASS • ₺119/AY • ∞"
-                                                isPlus -> "LINGOHOP PLUS • ₺59/AY"
+                                                isPlus -> "VOXLY PLUS • ₺59/AY"
                                                 isGuestMode || profile == null -> "MİSAFİR MODU • ÜCRETSİZ"
                                                 else -> if (isTr) "ÜCRETSİZ PLAN • MAKS 3 ÜYE" else "FREE PLAN • MAX 3 TEAM"
                                             },
@@ -909,7 +909,7 @@ fun ProfileScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(if (isTr) "SSS & LİNGOHOP AGENT" else "FAQ & LINGOHOP AGENT")
+                            Text(if (isTr) "SSS & VOXLY REHBER" else "FAQ & VOXLY GUIDE")
                         }
 
                         TactileButton(

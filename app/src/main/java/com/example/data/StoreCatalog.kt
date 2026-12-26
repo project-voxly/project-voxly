@@ -106,8 +106,8 @@ enum class StoreSubscriptionSku(
     ),
     PLUS_GAMEPASS(
         skuId = "lingohop_plus_gamepass_monthly",
-        titleTr = "LingoHop Plus Aboneliği",
-        titleEn = "LingoHop Plus Subscription",
+        titleTr = "Voxly Plus Aboneliği",
+        titleEn = "Voxly Plus Subscription",
         monthlyPriceTry = 59L,
         oldPriceTry = 20L,
         inflationBadgeTr = "2026 ENFLASYON GÜNCELLEMESİ",

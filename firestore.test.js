@@ -139,6 +139,30 @@ test("Public non-PII leaderboard allows owner writes and signed-in list queries"
     bobDb.collection("leaderboard").where("totalXp", ">=", 0).orderBy("totalXp", "desc").limit(50).get()
   );
 
+  // Alice updates her weekly league progress safely
+  await assertSucceeds(
+    aliceDb.collection("leaderboard").doc(ALICE_UID).update({
+      weeklyXp: 85,
+      weekId: "2026-W52",
+      leagueTier: "GOLD",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Invalid league tier or negative weekly XP must be rejected
+  await assertFails(
+    aliceDb.collection("leaderboard").doc(ALICE_UID).update({
+      leagueTier: "SUPER_MYTHIC",
+      updatedAt: new Date(Date.now() - 400),
+    })
+  );
+  await assertFails(
+    aliceDb.collection("leaderboard").doc(ALICE_UID).update({
+      weeklyXp: -10,
+      updatedAt: new Date(Date.now() - 400),
+    })
+  );
+
   // Bob cannot spoof Alice's leaderboard score
   await assertFails(
     bobDb.collection("leaderboard").doc(ALICE_UID).update({

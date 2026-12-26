@@ -31,15 +31,15 @@ object AppVersionCatalog {
             titleTr = "Gerçek İnsan Sesi, Sade Açılış ve Güncelleme Koruması",
             titleEn = "Natural Human Voice, Clean Opening & Upgrade Safety",
             highlightsTr = listOf(
-                "Özel Ders ve telaffuz sesleri doğal insan tonuna sahip Gemini ses motoruna yükseltildi (çevrimdışı yedek destekli).",
-                "Açılış ekranı sadeleştirildi; gereksiz üst yazılar kaldırılarak yalnızca LingoHop logosu bırakıldı.",
+                "Özel Ders ve telaffuz sesleri stüdyo kalitesinde doğal ses motoruna yükseltildi (çevrimdışı yedek destekli).",
+                "Açılış ekranı sadeleştirildi; gereksiz üst yazılar kaldırılarak yalnızca Voxly logosu bırakıldı.",
                 "Kuralları kabul ettikten sonra doğrudan test yerine sıcak bir karşılama ve isteğe bağlı küçük quiz daveti eklendi.",
                 "Sürüm geçişlerinde veri bozulmalarından kaynaklı çökmeleri önleyen güvenli depolama katmanı eklendi.",
                 "İnteraktif 3D karakter animasyonları, mikrofondaki kararsızlıklar ve başlangıç çökme sorunları giderildi."
             ),
             highlightsEn = listOf(
-                "Upgraded voice playback to natural human-sounding Gemini TTS with offline neural fallback.",
-                "Simplified the opening stage to show only the clean LingoHop logo without clutter.",
+                "Upgraded voice playback to natural studio-quality audio with offline fallback.",
+                "Simplified the opening stage to show only the clean Voxly logo without clutter.",
                 "Added a warm welcome greeting after accepting the rules before starting the optional placement quiz.",
                 "Added safe preference migration and corruption recovery so APK upgrades preserve progress without crashing.",
                 "Fixed microphone stability, startup crashes, and added interactive animated tutor expressions."

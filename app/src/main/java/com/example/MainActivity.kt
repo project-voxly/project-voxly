@@ -1,6 +1,7 @@
 package com.example
 
 import android.app.Application
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -23,6 +24,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -56,6 +58,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -103,7 +106,9 @@ import com.example.ui.components.GamepassCheckoutDialog
 import com.example.ui.components.LanguagePickerOverlay
 import com.example.ui.components.LingoLiquidGlassHotbar
 import com.example.ui.components.LingoLiquidGlassHubSubTabBar
+import com.example.ui.components.LingoLiquidGlassNavigationRail
 import com.example.ui.components.TactileButton
+import com.example.widget.WidgetSnapshotBridge
 import com.example.ui.screens.AppStartupLoadingScreen
 import com.example.ui.screens.EnglishPlacementScreen
 import com.example.ui.screens.FlashcardScreen
@@ -124,6 +129,7 @@ import com.example.ui.screens.StoreScreen
 import com.example.ui.screens.TeamGamesScreen
 import com.example.ui.screens.TeamsScreen
 import com.example.ui.screens.TutorialScreen
+import com.example.ui.screens.VoxlyCinematicLaunchOverlay
 import com.example.ui.screens.WelcomeGreetingScreen
 import com.example.ui.theme.LingoHopTheme
 import com.example.ui.theme.LocalLingoColors
@@ -138,22 +144,60 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val widgetDestinationState = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureAppCheck(this, intent)
+        captureWidgetDestination(intent)
         enableEdgeToEdge()
         setContent {
             LingoHopTheme {
                 val scope = rememberCoroutineScope()
                 val progressRepo = remember(applicationContext) { ProgressRepository(applicationContext) }
-                androidx.compose.runtime.LaunchedEffect(progressRepo) {
+                val pendingWidgetDest by widgetDestinationState
+                LaunchedEffect(progressRepo) {
                     progressRepo.ensureSchemaMigrated()
                 }
                 val legalConsentState by progressRepo.legalConsentFlow.collectAsStateWithLifecycle(initialValue = null)
                 val placementChosenState by progressRepo.placementChosenFlow.collectAsStateWithLifecycle(initialValue = null)
-                var startupSplashDone by remember { mutableStateOf(false) }
+                val registrationCompleteState by progressRepo.registrationCompleteFlow.collectAsStateWithLifecycle(initialValue = null)
+                val guestModeInitialState by progressRepo.guestModeFlow.collectAsStateWithLifecycle(initialValue = null)
+                val soundEnabledState by progressRepo.soundEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
+                val authFlow = remember { Firebase.auth.authStateFlow() }
+                val currentAuthUser by authFlow.collectAsStateWithLifecycle(
+                    initialValue = Firebase.auth.currentUser
+                )
 
-                if (!startupSplashDone) {
+                var startupSplashDone by remember { mutableStateOf(false) }
+                // Latch the launch-mode choice once persisted state is read so registration doesn't swap splashes mid-flight
+                var launchModeCinematic by remember { mutableStateOf<Boolean?>(null) }
+                LaunchedEffect(legalConsentState, placementChosenState, registrationCompleteState, guestModeInitialState) {
+                    if (
+                        launchModeCinematic == null &&
+                        legalConsentState != null &&
+                        placementChosenState != null &&
+                        registrationCompleteState != null &&
+                        guestModeInitialState != null
+                    ) {
+                        val isReturningRegistered =
+                            legalConsentState == true &&
+                                placementChosenState == true &&
+                                registrationCompleteState == true &&
+                                (currentAuthUser != null || guestModeInitialState == true)
+                        launchModeCinematic = isReturningRegistered
+                    }
+                }
+
+                val isCinematicLaunch = launchModeCinematic == true
+                if (!startupSplashDone && launchModeCinematic == null) {
+                    // Seamless porcelain background while reading local prefs (~10ms)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFFF8F9FC))
+                    )
+                } else if (!startupSplashDone && !isCinematicLaunch) {
                     val splashSoundEngine = remember { SoundEffectsEngine() }
                     DisposableEffect(splashSoundEngine) {
                         onDispose { splashSoundEngine.release() }
@@ -163,6 +207,7 @@ class MainActivity : ComponentActivity() {
                         onFinished = { startupSplashDone = true }
                     )
                 } else {
+                    Box(modifier = Modifier.fillMaxSize()) {
                     when (legalConsentState) {
                         null -> {
                             Box(
@@ -253,6 +298,8 @@ class MainActivity : ComponentActivity() {
                                             MainAppExperience(
                                                 user = user,
                                                 isGuestMode = user == null && isGuestMode,
+                                                pendingWidgetDestination = pendingWidgetDest,
+                                                onConsumeWidgetDestination = { widgetDestinationState.value = null },
                                                 onRequestSignIn = {
                                                     scope.launch { progressRepo.setGuestMode(false) }
                                                 }
@@ -263,8 +310,29 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                    if (!startupSplashDone && isCinematicLaunch) {
+                        VoxlyCinematicLaunchOverlay(
+                            soundEnabled = soundEnabledState,
+                            onFinished = { startupSplashDone = true }
+                        )
+                    }
+                    }
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureWidgetDestination(intent)
+    }
+
+    private fun captureWidgetDestination(intent: Intent?) {
+        val dest = intent?.getStringExtra(WidgetSnapshotBridge.EXTRA_WIDGET_DESTINATION)
+        if (!dest.isNullOrBlank()) {
+            widgetDestinationState.value = dest
+            intent.removeExtra(WidgetSnapshotBridge.EXTRA_WIDGET_DESTINATION)
         }
     }
 }
@@ -279,6 +347,8 @@ private fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
 private fun MainAppExperience(
     user: FirebaseUser?,
     isGuestMode: Boolean,
+    pendingWidgetDestination: String?,
+    onConsumeWidgetDestination: () -> Unit,
     onRequestSignIn: () -> Unit
 ) {
     val context = LocalContext.current
@@ -332,6 +402,26 @@ private fun MainAppExperience(
     val publicTeamsState by viewModel.publicTeamsState.collectAsStateWithLifecycle()
     val teamMembersState by viewModel.teamMembersState.collectAsStateWithLifecycle()
     val forumPostsState by viewModel.forumPostsState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(
+        uiState.progress.dailyStreak,
+        uiState.progress.dailyXpToday,
+        uiState.progress.dailyGoalXp,
+        uiState.progress.weeklyXp,
+        uiState.progress.totalXp,
+        uiState.progress.selectedLanguageCode,
+        uiState.progress.leagueTier,
+        uiState.progress.appUiLanguage
+    ) {
+        WidgetSnapshotBridge.saveFromProgress(context, uiState.progress)
+    }
+
+    LaunchedEffect(pendingWidgetDestination) {
+        if (!pendingWidgetDestination.isNullOrBlank()) {
+            viewModel.handleWidgetDestination(pendingWidgetDestination)
+            onConsumeWidgetDestination()
+        }
+    }
 
     if (uiState.showGamepassCheckout) {
         GamepassCheckoutDialog(
@@ -463,7 +553,7 @@ private fun MainAppExperience(
                         ) {
                             CircularProgressIndicator(modifier = Modifier.size(36.dp))
                             Text(
-                                text = "LingoHop profilin senkronize ediliyor...",
+                                text = "Voxly profilin senkronize ediliyor...",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -559,23 +649,47 @@ private fun MainAppExperience(
                             }
                         }
 
-                        Scaffold(
-                            modifier = Modifier.fillMaxSize(),
-                            containerColor = MaterialTheme.colorScheme.background,
-                            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                            bottomBar = {
-                                LingoLiquidGlassHotbar(
-                                    activeTab = uiState.activeTab,
-                                    appStrings = uiState.appStrings,
-                                    onSelectTab = viewModel::selectTab
-                                )
-                            }
-                        ) { innerPadding ->
-                            val contentMod = Modifier
+                        BoxWithConstraints(
+                            modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding)
+                                .background(MaterialTheme.colorScheme.background)
+                        ) {
+                            val useNavRail = maxWidth >= 600.dp
 
-                            when (uiState.activeTab) {
+                            Scaffold(
+                                modifier = Modifier.fillMaxSize(),
+                                containerColor = Color.Transparent,
+                                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                                bottomBar = {
+                                    if (!useNavRail) {
+                                        LingoLiquidGlassHotbar(
+                                            activeTab = uiState.activeTab,
+                                            appStrings = uiState.appStrings,
+                                            onSelectTab = viewModel::selectTab
+                                        )
+                                    }
+                                }
+                            ) { innerPadding ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding)
+                                ) {
+                                    if (useNavRail) {
+                                        LingoLiquidGlassNavigationRail(
+                                            activeTab = uiState.activeTab,
+                                            appStrings = uiState.appStrings,
+                                            onSelectTab = viewModel::selectTab
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxSize()
+                                    ) {
+                                        val contentMod = Modifier.fillMaxSize()
+
+                                        when (uiState.activeTab) {
                                 MainTab.LEARN -> {
                                     HomePathScreen(
                                         course = uiState.course,
@@ -727,9 +841,13 @@ private fun MainAppExperience(
                                                         onToggleMode = viewModel::setLeaderboardClubsMode,
                                                         leaderboardState = leaderboardState,
                                                         publicTeamsState = publicTeamsState,
+                                                        progress = uiState.progress,
+                                                        uiLangCode = uiState.progress.appUiLanguage,
                                                         isGuestMode = isGuestMode,
                                                         localXp = uiState.progress.totalXp,
                                                         localStreak = uiState.progress.dailyStreak,
+                                                        onClaimLeagueReward = viewModel::claimWeeklyLeagueReward,
+                                                        statusMessage = uiState.socialStatusMessage,
                                                         onSignInToUnlock = onRequestSignIn,
                                                         modifier = Modifier.fillMaxSize()
                                                     )
@@ -799,6 +917,9 @@ private fun MainAppExperience(
                                     }
                                 }
                             }
+                        }
+                        }
+                        }
                         }
                     }
                 }

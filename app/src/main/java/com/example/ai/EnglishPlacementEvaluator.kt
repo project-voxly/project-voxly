@@ -149,7 +149,7 @@ class EnglishPlacementEvaluator {
         properties = mapOf(
             "levelCode" to Schema.enumeration(
                 values = listOf("STARTER", "A1", "A2", "B1", "B2", "C1", "C2"),
-                description = "Recommended English placement level code for LingoHop CEFR track"
+                description = "Recommended English placement level code for Voxly CEFR track"
             ),
             "confidencePercent" to Schema.integer(
                 description = "Confidence score from 50 to 99"
@@ -169,7 +169,7 @@ class EnglishPlacementEvaluator {
     private val systemPrompt = content {
         text(
             """
-            You are LingoHop's expert CEFR English assessment examiner.
+            You are Voxly's expert CEFR English assessment examiner.
             Evaluate a Turkish-speaking learner's 6-question progressive English placement test (covering A1, A2, B1, B2, C1, C2).
             Placement rules:
             - Pick STARTER if score <= 0/6 or they mostly chose 'Bilmiyorum / Emin değilim' including A1.
@@ -265,7 +265,7 @@ class EnglishPlacementEvaluator {
             Soru Bazlı Sonuçlar:
             $summaryLines
 
-            Bu sonuçlara göre kullanıcının LingoHop CEFR başlangıç seviyesini belirle ve Türkçe geri bildirim üret.
+            Bu sonuçlara göre kullanıcının Voxly CEFR başlangıç seviyesini belirle ve Türkçe geri bildirim üret.
         """.trimIndent()
 
         val rawJson = runWithFallback { model ->
@@ -280,7 +280,7 @@ class EnglishPlacementEvaluator {
         }
 
         if (rawJson.isBlank()) {
-            throw IllegalStateException("Gemini boş seviye değerlendirmesi döndürdü.")
+            throw IllegalStateException("Değerlendirme boş döndü.")
         }
 
         val json = JSONObject(rawJson)
@@ -343,14 +343,14 @@ class PlacementAssessmentViewModel : ViewModel() {
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Placement evaluation timed out", e)
                 _evalState.value = PlacementEvalUiState.Error(
-                    "Gemini seviye analizi zaman aşımına uğradı. Lütfen tekrar dene."
+                    "Seviye değerlendirmesi zaman aşımına uğradı. Lütfen tekrar dene."
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Placement evaluation failed", e)
                 _evalState.value = PlacementEvalUiState.Error(
-                    e.localizedMessage ?: "Gemini seviye analizi tamamlanamadı. Bağlantını kontrol edip tekrar dene."
+                    e.localizedMessage ?: "Seviye değerlendirmesi tamamlanamadı. Bağlantını kontrol edip tekrar dene."
                 )
             }
         }

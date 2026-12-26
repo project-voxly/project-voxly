@@ -53,6 +53,7 @@ import com.example.R
 import com.example.data.CourseUiStrings
 import com.example.ui.LessonSummary
 import com.example.ui.components.TactileButton
+import com.example.ui.components.voxlyPrismBrush
 import com.example.ui.theme.LocalLingoColors
 
 @Composable
@@ -146,13 +147,14 @@ fun LessonCompleteScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(32.dp),
-                    color = Color(0xFF171A3D),
+                    color = Color(0xFFF8F9FC),
                     border = BorderStroke(
                         2.5.dp,
-                        if (summary.passed) lingoColors.amberGold else lingoColors.coral
+                        if (summary.passed) voxlyPrismBrush() else Brush.linearGradient(listOf(lingoColors.coral, lingoColors.amberGold))
                     ),
+                    shadowElevation = 12.dp,
                     modifier = Modifier
-                        .size(140.dp)
+                        .size(136.dp)
                         .graphicsLayer {
                             scaleX = heroScale.value
                             scaleY = heroScale.value
@@ -160,10 +162,12 @@ fun LessonCompleteScreen(
                         }
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                        contentDescription = "LingoHop Aşama Tamamlandı",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                        painter = painterResource(id = R.drawable.ic_logo_voxly_mark),
+                        contentDescription = "Voxly Aşama Tamamlandı",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(18.dp)
                     )
                 }
 
@@ -204,7 +208,7 @@ fun LessonCompleteScreen(
                     text = if (summary.passed) uiStrings.lessonCompleteTitle else uiStrings.lessonEffortTitle,
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFFFFF8F1),
+                    color = Color(0xFFF5F7FF),
                     textAlign = TextAlign.Center
                 )
 
@@ -235,7 +239,7 @@ fun LessonCompleteScreen(
                             Text(
                                 text = "En İyi Kombo: x${summary.bestCombo} (+${summary.bestCombo * 2} Bonus XP)",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Color(0xFFFFF8F1)
+                                color = Color(0xFFF5F7FF)
                             )
                         }
                     }

@@ -8,6 +8,9 @@ import com.example.data.CourseRegistry
 import com.example.data.EnglishPlacementLevel
 import com.example.data.FillInBlankExercise
 import com.example.data.HeartSystemLogic
+import com.example.data.LeaderboardEntryDoc
+import com.example.data.LeagueTier
+import com.example.data.LeagueZone
 import com.example.data.ListeningExercise
 import com.example.data.ListeningMode
 import com.example.data.MultipleChoiceExercise
@@ -18,6 +21,7 @@ import com.example.data.StoreSubscriptionSku
 import com.example.data.StudyTeamDoc
 import com.example.data.TapMatchExercise
 import com.example.data.UserProgress
+import com.example.data.WeeklyLeagueLogic
 import com.example.data.WordBankExercise
 import com.example.ui.components.HoppyEmotion
 import com.example.ui.components.hoppyEmotionFromMood
@@ -232,8 +236,8 @@ class ExampleUnitTest {
             com.example.data.SocialLinkHelper.normalizeInstagramUrl("@lingo.tr")
         )
         assertEquals(
-            "https://lingohop.app",
-            com.example.data.SocialLinkHelper.normalizeWebsiteUrl("lingohop.app")
+            "https://voxly.app",
+            com.example.data.SocialLinkHelper.normalizeWebsiteUrl("voxly.app")
         )
 
         assertEquals(8, com.example.data.ProfileAvatarPreset.entries.size)
@@ -303,7 +307,7 @@ class ExampleUnitTest {
 
     @Test
     fun speechLanguageProcessor_cleansArtifactsAndSplitsBilingualClauses() {
-        val raw = "**Harika!** 🎉🔥 Şimdi şunu söyle: \"I would like a coffee, please.\" ve sonra \"Thank you very much!\" #ders https://lingohop.app"
+        val raw = "**Harika!** 🎉🔥 Şimdi şunu söyle: \"I would like a coffee, please.\" ve sonra \"Thank you very much!\" #ders https://voxly.app"
         val cleaned = SpeechLanguageProcessor.cleanForSpeech(raw)
         assertFalse(cleaned.contains("**"))
         assertFalse(cleaned.contains("#"))
@@ -388,6 +392,51 @@ class ExampleUnitTest {
         assertTrue(AppVersionCatalog.isCompatibleSchema(savedVersion = 2, currentSchemaVersion = 2))
         assertFalse(AppVersionCatalog.isCompatibleSchema(savedVersion = -1, currentSchemaVersion = 2))
         assertFalse(AppVersionCatalog.isCompatibleSchema(savedVersion = 99, currentSchemaVersion = 2))
+    }
+
+    @Test
+    fun weeklyLeagueLogic_handlesWeekIdsCountdownsZonesAndRewards() {
+        val sampleMillis = 1_767_225_600_000L // 2026-01-01T00:00:00Z (ISO week 2026-W01)
+        val weekId = WeeklyLeagueLogic.currentWeekId(sampleMillis)
+        assertEquals("2026-W01", weekId)
+        assertEquals("2025-W52", WeeklyLeagueLogic.previousWeekId(sampleMillis))
+
+        val remaining = WeeklyLeagueLogic.remainingMillisInWeek(sampleMillis)
+        assertTrue(remaining > 0L)
+        assertTrue(WeeklyLeagueLogic.formatCountdown(remaining, isTurkish = true).contains("kaldı"))
+        assertTrue(WeeklyLeagueLogic.formatCountdown(remaining, isTurkish = false).contains("left"))
+
+        val staleEntry = LeaderboardEntryDoc(userId = "u_stale", nickname = "Stale", totalXp = 999L, weeklyXp = 500L, weekId = "2025-W51")
+        assertEquals(0L, WeeklyLeagueLogic.effectiveWeeklyXp(staleEntry, weekId))
+
+        val entries = listOf(
+            LeaderboardEntryDoc(userId = "u1", nickname = "Alpha", totalXp = 300L, weeklyXp = 300L, weekId = weekId),
+            LeaderboardEntryDoc(userId = "u2", nickname = "Beta", totalXp = 250L, weeklyXp = 200L, weekId = weekId),
+            LeaderboardEntryDoc(userId = "u3", nickname = "Gamma", totalXp = 180L, weeklyXp = 120L, weekId = weekId),
+            LeaderboardEntryDoc(userId = "u4", nickname = "Delta", totalXp = 150L, weeklyXp = 80L, weekId = weekId),
+            LeaderboardEntryDoc(userId = "u5", nickname = "Epsilon", totalXp = 50L, weeklyXp = 20L, weekId = weekId),
+            staleEntry
+        )
+        val ranked = WeeklyLeagueLogic.rankEntries(entries, currentWeekId = weekId, currentUserId = "u2")
+        assertEquals(6, ranked.size)
+        assertEquals("u1", ranked[0].entry.userId)
+        assertEquals(LeagueZone.PROMOTION, ranked[0].zone)
+        assertEquals(LeagueZone.SAFE, ranked[1].zone)
+        assertTrue(ranked[1].isCurrentUser)
+        assertEquals(LeagueZone.DEMOTION, ranked[5].zone)
+        assertEquals(0L, ranked[5].effectiveWeeklyXp)
+
+        assertEquals(LeagueTier.SILVER, WeeklyLeagueLogic.resolveTierAfterWeek(LeagueTier.BRONZE, 150))
+        assertEquals(LeagueTier.BRONZE, WeeklyLeagueLogic.resolveTierAfterWeek(LeagueTier.BRONZE, 80))
+        assertEquals(LeagueTier.BRONZE, WeeklyLeagueLogic.resolveTierAfterWeek(LeagueTier.SILVER, 10))
+        assertEquals(LeagueTier.DIAMOND, WeeklyLeagueLogic.resolveTierAfterWeek(LeagueTier.DIAMOND, 2000))
+
+        val reward = WeeklyLeagueLogic.buildRewardForPreviousWeek("2025-W52", "", LeagueTier.BRONZE, 180)
+        assertNotNull(reward)
+        assertEquals(LeagueTier.SILVER, reward!!.promotedTo)
+        assertEquals(LeagueTier.BRONZE.weeklyRewardCoins, reward.coinsReward)
+        assertNull(WeeklyLeagueLogic.buildRewardForPreviousWeek("2025-W52", "2025-W52", LeagueTier.BRONZE, 180))
+        assertNull(WeeklyLeagueLogic.buildRewardForPreviousWeek("2025-W52", "", LeagueTier.BRONZE, 0))
     }
 }
 

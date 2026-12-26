@@ -49,7 +49,7 @@ object ArenaPalette {
     val CardBorder = Color(0xFF454087)
     val CardShadow = Color(0xFF09081D)
 
-    val TextPrimary = Color(0xFFFFF8F1)
+    val TextPrimary = Color(0xFFF5F7FF)
     val TextSecondary = Color(0xFFC5C0E2)
     val TextMuted = Color(0xFF8B86B2)
 

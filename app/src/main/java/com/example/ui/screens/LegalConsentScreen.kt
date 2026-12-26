@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.ui.components.TactileButton
+import com.example.ui.components.voxlyPrismBorder
 import com.example.ui.theme.LocalLingoColors
 
 private data class PolicyItemData(
@@ -109,12 +110,12 @@ fun LegalConsentScreen(
                 tint = lingoColors.coral,
                 badgeBg = lingoColors.coral.copy(alpha = 0.13f),
                 title = "Kullanım Şartları & Abonelikler",
-                summary = "7 dil kursu, kulüpler ve Play Store güvenceli abonelikler",
+                summary = "47 dil kursu, kulüpler ve Play Store güvenceli abonelikler",
                 bullets = listOf(
-                    "LingoHop; dil öğrenimi dersleri, kulüp sistemi ve mini oyunlar sunar.",
+                    "Voxly; dil öğrenimi dersleri, kulüp sistemi ve mini oyunlar sunar.",
                     "Kulüp adları ve takma adlarda saygılı topluluk kurallarına uyulmalıdır.",
-                    "Ücretsiz planda kulüp kapasitesi 3 üye ile sınırlıdır. Özel Ders Pass (aylık ₺15), LingoHop Plus (aylık ₺59) ve Premium Pro Gamepass (aylık ₺119) Google Play Store üzerinden faturalandırılır ve Play Store Abonelikler menüsünden istendiğinde iptal edilebilir.",
-                    "LingoHop Agent eklentisi dil öğrenimi ve uygulama içi rehberlik amaçlıdır."
+                    "Ücretsiz planda kulüp kapasitesi 3 üye ile sınırlıdır. Özel Ders Pass (aylık ₺15), Voxly Plus (aylık ₺59) ve Premium Pro Gamepass (aylık ₺119) Google Play Store üzerinden faturalandırılır ve Play Store Abonelikler menüsünden istendiğinde iptal edilebilir.",
+                    "Voxly Rehber dil öğrenimi ve uygulama içi destek amaçlıdır."
                 )
             ),
             PolicyItemData(
@@ -260,28 +261,20 @@ fun LegalConsentScreen(
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(RoundedCornerShape(22.dp))
-                                .background(
-                                    Brush.linearGradient(
-                                        colors = listOf(
-                                            lingoColors.coral.copy(alpha = 0.20f),
-                                            lingoColors.emerald.copy(alpha = 0.20f)
-                                        )
-                                    )
-                                )
-                                .border(
-                                    width = 1.5.dp,
-                                    color = lingoColors.emerald.copy(alpha = 0.45f),
-                                    shape = RoundedCornerShape(22.dp)
+                                .background(Color(0xFFF8F9FC))
+                                .voxlyPrismBorder(
+                                    width = 1.8.dp,
+                                    shape = RoundedCornerShape(22.dp),
+                                    alpha = 0.9f
                                 )
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                                contentDescription = "LingoHop Logo",
+                                painter = painterResource(id = R.drawable.ic_logo_voxly_mark),
+                                contentDescription = "Voxly Logosu",
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(6.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .padding(8.dp)
                             )
                         }
                         Surface(
@@ -431,7 +424,7 @@ fun LegalPoliciesDialog(
                 title = "Kullanım Şartları",
                 summary = "Dersler, kulüpler ve Play Store abonelik koşulları",
                 bullets = listOf(
-                    "LingoHop dil dersleri, kulüpler, maskot Hoppy, görevler ve mini oyunlar içerir.",
+                    "Voxly dil dersleri, kulüpler, özel ders koçu Hoppy, görevler ve mini oyunlar içerir.",
                     "Özel Ders (₺15/ay), Plus (₺59/ay) ve Premium Pro Gamepass (₺119/ay) Google Play üzerinden faturalandırılır."
                 )
             ),

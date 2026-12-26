@@ -2,84 +2,116 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand Core: Obsidian Midnight, Champagne Gold & Coral Silk (Luxury Editorial Palette)
-val MidnightNavy = Color(0xFF0E1226)
-val MidnightNavyDeep = Color(0xFF070A16)
-val MidnightNavySoft = Color(0xFFE7E8F2)
+// Voxly Logo Brand Core: Deep Midnight Navy, Porcelain White & Luminous V-Ribbon Spectrum
+val MidnightNavy = Color(0xFF0A1333)
+val MidnightNavyDeep = Color(0xFF060B1E)
+val MidnightNavySoft = Color(0xFFE7EBF8)
+val VoxlySlate = Color(0xFF38405A)
 
-val CoralFlame = Color(0xFFEE5A3A)
-val CoralFlameDark = Color(0xFFC23C20)
-val CoralFlameSoft = Color(0xFFFDECE7)
-val CoralTintDark = Color(0xFF3E1812)
+// Signature Voxly Ribbon Gradient Palette (sampled directly from the Voxly mark)
+val VoxlyCobalt = Color(0xFF3E63F5)
+val VoxlyCobaltDark = Color(0xFF2845C4)
+val VoxlyCobaltSoft = Color(0xFFE9EEFF)
+val VoxlyCobaltTintDark = Color(0xFF17234D)
 
-// Refined Luxury Jewel Accents
-val EmeraldTeal = Color(0xFF0FA392)
-val EmeraldTealDark = Color(0xFF087568)
-val EmeraldTealSoft = Color(0xFFD7F3EF)
-val EmeraldTintDark = Color(0xFF09322E)
+val VoxlyCyan = Color(0xFF2EB2EE)
+val VoxlyCyanDark = Color(0xFF0B80B8)
+val VoxlyCyanSoft = Color(0xFFDDF3FD)
+val VoxlyCyanTintDark = Color(0xFF0E2C47)
 
-val ElectricViolet = Color(0xFF6E4BFF)
-val ElectricVioletDark = Color(0xFF4E2ED1)
-val ElectricVioletSoft = Color(0xFFECE8FF)
-val ElectricVioletTintDark = Color(0xFF211748)
+val VoxlyViolet = Color(0xFF6561F2)
+val VoxlyVioletDark = Color(0xFF4742CC)
+val VoxlyVioletSoft = Color(0xFFECEBFF)
+val VoxlyVioletTintDark = Color(0xFF1F1D52)
 
-val MarigoldAmber = Color(0xFFD9A74A)
-val MarigoldAmberDark = Color(0xFFA97B22)
-val MarigoldAmberSoft = Color(0xFFFAF0DA)
-val MarigoldTintDark = Color(0xFF3A2A0B)
+val VoxlyOrchid = Color(0xFFA65BD1)
+val VoxlyOrchidDark = Color(0xFF7B3AA6)
+val VoxlyOrchidSoft = Color(0xFFF5EAFB)
+val VoxlyOrchidTintDark = Color(0xFF331B4A)
 
-val SkyCyan = Color(0xFF14B1D1)
-val SkyCyanDark = Color(0xFF0A7690)
-val SkyCyanSoft = Color(0xFFD3F3FA)
+val VoxlyCoral = Color(0xFFF7716D)
+val VoxlyCoralDark = Color(0xFFD44A47)
+val VoxlyCoralSoft = Color(0xFFFFEAE9)
+val VoxlyCoralTintDark = Color(0xFF421A1F)
 
-val BerryRose = Color(0xFFE04889)
-val BerryRoseDark = Color(0xFFAD2060)
-val BerryRoseSoft = Color(0xFFFBE6F0)
-val BerryTintDark = Color(0xFF40122A)
+val VoxlyPeach = Color(0xFFFB8664)
+val VoxlyPeachDark = Color(0xFFC9603B)
+val VoxlyPeachSoft = Color(0xFFFFEFE6)
+val VoxlyPeachTintDark = Color(0xFF3F2316)
+
+// Harmonized semantic aliases mapped to the Voxly Ribbon Spectrum
+val CoralFlame = VoxlyCoral
+val CoralFlameDark = VoxlyCoralDark
+val CoralFlameSoft = VoxlyCoralSoft
+val CoralTintDark = VoxlyCoralTintDark
+
+val EmeraldTeal = Color(0xFF0FA990)
+val EmeraldTealDark = Color(0xFF077968)
+val EmeraldTealSoft = Color(0xFFD6F4EE)
+val EmeraldTintDark = Color(0xFF09322D)
+
+val ElectricViolet = VoxlyViolet
+val ElectricVioletDark = VoxlyVioletDark
+val ElectricVioletSoft = VoxlyVioletSoft
+val ElectricVioletTintDark = VoxlyVioletTintDark
+
+val MarigoldAmber = VoxlyPeach
+val MarigoldAmberDark = VoxlyPeachDark
+val MarigoldAmberSoft = VoxlyPeachSoft
+val MarigoldTintDark = VoxlyPeachTintDark
+
+val SkyCyan = VoxlyCyan
+val SkyCyanDark = VoxlyCyanDark
+val SkyCyanSoft = VoxlyCyanSoft
+
+val BerryRose = VoxlyOrchid
+val BerryRoseDark = VoxlyOrchidDark
+val BerryRoseSoft = VoxlyOrchidSoft
+val BerryTintDark = VoxlyOrchidTintDark
 
 // Feedback States
-val EmeraldCorrect = Color(0xFF0FA978)
-val EmeraldCorrectDark = Color(0xFF077D57)
-val EmeraldSoft = Color(0xFFD5F5EA)
+val EmeraldCorrect = Color(0xFF0FA982)
+val EmeraldCorrectDark = Color(0xFF077B5D)
+val EmeraldSoft = Color(0xFFD4F5EC)
 
-val CoralWrong = Color(0xFFE8425E)
-val CoralWrongDark = Color(0xFFC22140)
-val CoralSoft = Color(0xFFFDE5EA)
+val CoralWrong = Color(0xFFE84863)
+val CoralWrongDark = Color(0xFFBF2442)
+val CoralSoft = Color(0xFFFDE6EC)
 
-// Warm Alabaster Pearl & Champagne-Slate Neutrals (Light)
-val LightBackground = Color(0xFFF6F3ED)
+// Crisp Porcelain White & Cool Periwinkle-Slate Neutrals (Light — matches #F8F9FC logo background)
+val LightBackground = Color(0xFFF8F9FC)
 val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFEDE8DF)
-val LightBorder = Color(0xFFE2DACB)
-val LightTextPrimary = Color(0xFF0E1226)
-val LightTextSecondary = Color(0xFF5D5B6E)
-val LightDisabled = Color(0xFFE8E3D9)
-val LightDisabledShadow = Color(0xFFCFC7B8)
-val LightDisabledText = Color(0xFF8F8A82)
+val LightSurfaceVariant = Color(0xFFEEF0F8)
+val LightBorder = Color(0xFFDCE1F0)
+val LightTextPrimary = Color(0xFF0A1333)
+val LightTextSecondary = Color(0xFF4F5878)
+val LightDisabled = Color(0xFFE6EAF5)
+val LightDisabledShadow = Color(0xFFCED4E8)
+val LightDisabledText = Color(0xFF8A92AE)
 
-// Deep Obsidian Velvet Neutrals (Dark)
-val DarkBackground = Color(0xFF090C18)
-val DarkSurface = Color(0xFF12182D)
-val DarkSurfaceVariant = Color(0xFF1B2340)
-val DarkBorder = Color(0xFF2E385E)
-val DarkTextPrimary = Color(0xFFF7F4EE)
-val DarkTextSecondary = Color(0xFFAEB4CC)
-val DarkDisabled = Color(0xFF1D243E)
-val DarkDisabledShadow = Color(0xFF111629)
-val DarkDisabledText = Color(0xFF6B7394)
+// Deep Voxly Midnight Neutrals (Dark — derived from #0A1333 wordmark)
+val DarkBackground = Color(0xFF070C1F)
+val DarkSurface = Color(0xFF0F1736)
+val DarkSurfaceVariant = Color(0xFF18224A)
+val DarkBorder = Color(0xFF2B3766)
+val DarkTextPrimary = Color(0xFFF5F7FF)
+val DarkTextSecondary = Color(0xFFA9B3D6)
+val DarkDisabled = Color(0xFF1B2447)
+val DarkDisabledShadow = Color(0xFF0F1530)
+val DarkDisabledText = Color(0xFF6B769E)
 
 // Backwards-compatible semantic aliases
-val RoyalBlue = CoralFlame
-val RoyalBlueDark = CoralFlameDark
-val RoyalBlueSoft = CoralFlameSoft
-val RoyalBlueTintDark = CoralTintDark
+val RoyalBlue = VoxlyCobalt
+val RoyalBlueDark = VoxlyCobaltDark
+val RoyalBlueSoft = VoxlyCobaltSoft
+val RoyalBlueTintDark = VoxlyCobaltTintDark
 
-val IndigoAccent = ElectricViolet
-val IndigoAccentDark = ElectricVioletDark
-val TealAccent = EmeraldTeal
-val TealAccentDark = EmeraldTealDark
+val IndigoAccent = VoxlyViolet
+val IndigoAccentDark = VoxlyVioletDark
+val TealAccent = VoxlyCyan
+val TealAccentDark = VoxlyCyanDark
 
-val AmberGold = MarigoldAmber
-val AmberGoldDark = MarigoldAmberDark
-val AmberGoldSoft = MarigoldAmberSoft
-val AmberGoldTintDark = MarigoldTintDark
+val AmberGold = VoxlyPeach
+val AmberGoldDark = VoxlyPeachDark
+val AmberGoldSoft = VoxlyPeachSoft
+val AmberGoldTintDark = VoxlyPeachTintDark

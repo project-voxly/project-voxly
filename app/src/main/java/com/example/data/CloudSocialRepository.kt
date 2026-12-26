@@ -352,6 +352,9 @@ class CloudSocialRepository(
                 db.collection("leaderboard").document(uid),
                 mapOf(
                     "totalXp" to newXp,
+                    "weeklyXp" to progress.weeklyXp.toLong().coerceAtLeast(0L),
+                    "weekId" to progress.weeklyEpochKey.ifBlank { WeeklyLeagueLogic.currentWeekId() },
+                    "leagueTier" to progress.leagueTierEnum.name,
                     "dailyStreak" to newStreak,
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
@@ -874,7 +877,7 @@ class CloudSocialRepository(
 
         val ref = db.collection("forumPosts").document()
         val postId = ref.id
-        val cleanNick = authorNickname.trim().ifBlank { "LingoHopper" }.take(30).let {
+        val cleanNick = authorNickname.trim().ifBlank { "Voxly Üyesi" }.take(30).let {
             if (it.length < 2) "${it}_1" else it
         }
         val cleanAvatar = authorAvatarId.trim().ifBlank { ProfileAvatarPreset.HOPPY_CLASSIC.id }.take(40)

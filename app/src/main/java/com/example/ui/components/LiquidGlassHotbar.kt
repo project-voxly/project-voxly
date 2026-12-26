@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,9 +25,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Groups
@@ -103,7 +109,7 @@ fun LingoLiquidGlassHotbar(
                 tab = MainTab.LEARN,
                 label = appStrings.navLearn,
                 icon = Icons.Rounded.Route,
-                accent = lingoColors.coral,
+                accent = lingoColors.royalBlue,
                 testTag = "nav_tab_learn"
             ),
             HotbarTabSpec(
@@ -117,14 +123,14 @@ fun LingoLiquidGlassHotbar(
                 tab = MainTab.MASCOT,
                 label = appStrings.navMascot,
                 icon = Icons.Rounded.School,
-                accent = Color(0xFF00B4D8),
+                accent = lingoColors.skyCyan,
                 testTag = "nav_tab_mascot"
             ),
             HotbarTabSpec(
                 tab = MainTab.STORE,
                 label = appStrings.navStore,
                 icon = Icons.Rounded.Storefront,
-                accent = lingoColors.emerald,
+                accent = lingoColors.coral,
                 testTag = "nav_tab_store"
             ),
             HotbarTabSpec(
@@ -510,3 +516,186 @@ private fun LiquidGlassHotbarItem(
         )
     }
 }
+
+/**
+ * Adaptive frosted Liquid Glass vertical navigation rail for Medium & Expanded screens
+ * (tablets, unfolded foldables, and wide split-screen windows).
+ */
+@Composable
+fun LingoLiquidGlassNavigationRail(
+    activeTab: MainTab,
+    appStrings: AppUiStrings,
+    onSelectTab: (MainTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val lingoColors = LocalLingoColors.current
+    val haptic = LocalHapticFeedback.current
+    val isDark = lingoColors.isDark
+
+    val tabs = remember(appStrings, lingoColors) {
+        listOf(
+            HotbarTabSpec(MainTab.LEARN, appStrings.navLearn, Icons.Rounded.Route, lingoColors.coral, "rail_tab_learn"),
+            HotbarTabSpec(MainTab.QUESTS, appStrings.navQuests, Icons.Rounded.CardGiftcard, lingoColors.amberGoldDark, "rail_tab_quests"),
+            HotbarTabSpec(MainTab.MASCOT, appStrings.navMascot, Icons.Rounded.School, Color(0xFF00B4D8), "rail_tab_mascot"),
+            HotbarTabSpec(MainTab.STORE, appStrings.navStore, Icons.Rounded.Storefront, lingoColors.emerald, "rail_tab_store"),
+            HotbarTabSpec(MainTab.HUB, appStrings.navHub, Icons.Rounded.Groups, lingoColors.indigo, "rail_tab_hub")
+        )
+    }
+
+    val activeIndex = tabs.indexOfFirst { it.tab == activeTab }.coerceAtLeast(0)
+    val focusedSpec = tabs[activeIndex]
+    val railShape = RoundedCornerShape(28.dp)
+
+    val animatedIndex by animateFloatAsState(
+        targetValue = activeIndex.toFloat(),
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 360f),
+        label = "rail_glass_pill_index"
+    )
+    val density = LocalDensity.current
+    val slotHeight = 68.dp
+    val slotGap = 8.dp
+    val pillOffsetYPx = with(density) { ((slotHeight + slotGap) * animatedIndex).toPx().roundToInt() }
+
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 6.dp)
+            .width(88.dp)
+            .shadow(
+                elevation = 16.dp,
+                shape = railShape,
+                ambientColor = focusedSpec.accent.copy(alpha = 0.35f),
+                spotColor = Color(0xFF060B18).copy(alpha = 0.45f)
+            )
+            .clip(railShape)
+            .background(
+                brush = Brush.verticalGradient(
+                    if (isDark) {
+                        listOf(
+                            Color(0xFF223357).copy(alpha = 0.80f),
+                            Color(0xFF10182E).copy(alpha = 0.88f),
+                            Color(0xFF182644).copy(alpha = 0.86f)
+                        )
+                    } else {
+                        listOf(
+                            Color.White.copy(alpha = 0.90f),
+                            Color(0xFFEAF3FF).copy(alpha = 0.80f),
+                            Color(0xFFDAE9FF).copy(alpha = 0.86f)
+                        )
+                    }
+                )
+            )
+            .border(
+                width = 1.35.dp,
+                brush = Brush.verticalGradient(
+                    if (isDark) {
+                        listOf(
+                            Color.White.copy(alpha = 0.48f),
+                            focusedSpec.accent.copy(alpha = 0.38f),
+                            Color.White.copy(alpha = 0.16f)
+                        )
+                    } else {
+                        listOf(
+                            Color.White.copy(alpha = 0.96f),
+                            focusedSpec.accent.copy(alpha = 0.40f),
+                            Color(0xFF9EC5FF).copy(alpha = 0.50f)
+                        )
+                    }
+                ),
+                shape = railShape
+            )
+            .padding(vertical = 14.dp, horizontal = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(Color(0xFFF8F9FC))
+                    .voxlyPrismBorder(
+                        width = 1.5.dp,
+                        shape = RoundedCornerShape(15.dp),
+                        alpha = 0.9f
+                    )
+                    .padding(6.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_logo_voxly_mark),
+                    contentDescription = "Voxly",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                // Spring-sliding glass pill behind the active destination
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(0, pillOffsetYPx) }
+                        .fillMaxWidth()
+                        .height(slotHeight)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            brush = Brush.verticalGradient(
+                                if (isDark) {
+                                    listOf(
+                                        Color.White.copy(alpha = 0.22f),
+                                        focusedSpec.accent.copy(alpha = 0.26f),
+                                        Color.White.copy(alpha = 0.08f)
+                                    )
+                                } else {
+                                    listOf(
+                                        Color.White.copy(alpha = 0.96f),
+                                        focusedSpec.accent.copy(alpha = 0.16f),
+                                        Color.White.copy(alpha = 0.72f)
+                                    )
+                                }
+                            )
+                        )
+                        .border(
+                            width = 1.2.dp,
+                            brush = Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = if (isDark) 0.62f else 0.98f),
+                                    focusedSpec.accent.copy(alpha = 0.55f)
+                                )
+                            ),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                )
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(slotGap),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    tabs.forEachIndexed { idx, spec ->
+                        val focused = idx == activeIndex
+                        LiquidGlassHotbarItem(
+                            spec = spec,
+                            focused = focused,
+                            isDragging = false,
+                            isDark = isDark,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelectTab(spec.tab)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(slotHeight)
+                                .testTag(spec.testTag)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+

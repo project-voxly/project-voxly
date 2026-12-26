@@ -273,7 +273,7 @@ fun TeamGamesScreen(
                             }
                             Column {
                                 Text(
-                                    text = team?.name ?: if (isTurkish) "LingoHop Oyun Salonu" else "LingoHop Arcade",
+                                    text = team?.name ?: if (isTurkish) "Voxly Oyun Salonu" else "Voxly Arcade",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color.White,

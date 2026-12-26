@@ -77,6 +77,7 @@ import com.example.R
 import com.example.audio.SoundEffectsEngine
 import com.example.data.LessonData
 import com.example.ui.components.TactileButton
+import com.example.ui.components.voxlyPrismBrush
 import com.example.ui.theme.LocalLingoColors
 import kotlinx.coroutines.delay
 
@@ -115,7 +116,7 @@ fun AppStartupLoadingScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0C1222))
+            .background(Color(0xFFF8F9FC))
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
@@ -129,32 +130,25 @@ fun AppStartupLoadingScreen(
                 },
             contentAlignment = Alignment.Center
         ) {
-            Surface(
-                shape = RoundedCornerShape(36.dp),
-                color = Color(0xFF141C32),
-                shadowElevation = 12.dp,
+            Image(
+                painter = painterResource(id = R.drawable.ic_logo_voxly_full),
+                contentDescription = "Voxly",
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .size(164.dp)
+                    .size(240.dp)
                     .testTag("startup_logo_image")
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                    contentDescription = "LingoHop",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
+            )
         }
 
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 56.dp, vertical = 42.dp)
-                .widthIn(max = 260.dp)
+                .padding(horizontal = 56.dp, vertical = 48.dp)
+                .widthIn(max = 240.dp)
                 .fillMaxWidth()
-                .height(4.dp)
+                .height(5.dp)
                 .clip(RoundedCornerShape(999.dp))
-                .background(Color.White.copy(alpha = 0.14f))
+                .background(Color(0xFF0A1333).copy(alpha = 0.08f))
         ) {
             Box(
                 modifier = Modifier
@@ -164,7 +158,7 @@ fun AppStartupLoadingScreen(
                         transformOrigin = TransformOrigin(0f, 0.5f)
                     }
                     .clip(RoundedCornerShape(999.dp))
-                    .background(lingoColors.emerald)
+                    .background(voxlyPrismBrush())
             )
         }
     }
@@ -257,30 +251,33 @@ fun LevelLoadingScreen(
                     Icon(
                         imageVector = Icons.Rounded.School,
                         contentDescription = null,
-                        tint = Color(0xFFEDE9FE),
+                        tint = Color(0xFFE6EEFF),
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = unitTitle,
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFFEDE9FE)
+                        color = Color(0xFFE6EEFF)
                     )
                 }
             }
 
             Surface(
                 shape = RoundedCornerShape(30.dp),
-                color = Color(0xFF171A3D),
-                border = BorderStroke(2.5.dp, lingoColors.amberGold),
+                color = Color(0xFFF8F9FC),
+                border = BorderStroke(2.2.dp, voxlyPrismBrush()),
+                shadowElevation = 12.dp,
                 modifier = Modifier
                     .size(124.dp)
                     .graphicsLayer { translationY = hopY }
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                    contentDescription = "LingoHop Aşama Hazırlığı",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
+                    painter = painterResource(id = R.drawable.ic_logo_voxly_mark),
+                    contentDescription = "Voxly Aşama Hazırlığı",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp)
                 )
             }
 
@@ -297,13 +294,13 @@ fun LevelLoadingScreen(
                 Text(
                     text = lesson.title,
                     style = MaterialTheme.typography.headlineMedium,
-                    color = Color(0xFFFFF8F1),
+                    color = Color(0xFFF5F7FF),
                     textAlign = TextAlign.Center
                 )
                 Text(
                     text = lesson.description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFD6D3EE),
+                    color = Color(0xFFC4CEE8),
                     textAlign = TextAlign.Center
                 )
             }
@@ -369,7 +366,7 @@ fun LevelLoadingScreen(
                     Text(
                         text = "İpucu: Günde 5 kalp hakkın var; 2 hata yaptığında 1 kalp gider. Kombo yaparak ekstra XP kazan!",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFFFF8F1)
+                        color = Color(0xFFF5F7FF)
                     )
                 }
             }
@@ -377,8 +374,8 @@ fun LevelLoadingScreen(
             TactileButton(
                 onClick = onReadyToEnter,
                 fillWidth = true,
-                containerColor = lingoColors.coral,
-                shadowColor = lingoColors.coralDark,
+                containerColor = lingoColors.royalBlue,
+                shadowColor = lingoColors.royalBlueDark,
                 modifier = Modifier.testTag("level_loading_start_now_button")
             ) {
                 Text("HEMEN BAŞLA")
@@ -387,7 +384,7 @@ fun LevelLoadingScreen(
             }
 
             TextButton(onClick = onCancel) {
-                Text("Geri Dön", color = Color(0xFFD6D3EE))
+                Text("Geri Dön", color = Color(0xFFC4CEE8))
             }
         }
     }

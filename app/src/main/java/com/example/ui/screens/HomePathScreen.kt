@@ -18,6 +18,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -113,8 +114,9 @@ import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Storefront
 import com.example.data.EnglishPlacementLevel
+import com.example.ui.components.HomeSupportingPane
 import com.example.ui.components.TactileButton
-import com.example.ui.components.liquidGlassBackdrop
+import com.example.ui.components.animatedLiquidGlassBackdrop
 import com.example.ui.components.liquidGlassCard
 
 @Composable
@@ -182,7 +184,7 @@ fun HomePathScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .liquidGlassBackdrop(
+            .animatedLiquidGlassBackdrop(
                 baseColor = MaterialTheme.colorScheme.background,
                 primaryOrb = lingoColors.amberGold,
                 secondaryOrb = lingoColors.indigo,
@@ -234,25 +236,36 @@ fun HomePathScreen(
                 }
             }
 
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.TopCenter
+                    .weight(1f)
             ) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .widthIn(max = 600.dp)
-                        .fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 14.dp,
-                        bottom = 28.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                val isExpanded = maxWidth >= 840.dp
+
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = if (isExpanded) Arrangement.spacedBy(12.dp) else Arrangement.Center
                 ) {
+                    LazyColumn(
+                        state = listState,
+                        modifier = if (isExpanded) {
+                            Modifier
+                                .weight(1.35f)
+                                .fillMaxSize()
+                        } else {
+                            Modifier
+                                .widthIn(max = 600.dp)
+                                .fillMaxSize()
+                        },
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = if (isExpanded) 8.dp else 16.dp,
+                            top = 14.dp,
+                            bottom = 28.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
                     item(key = "curriculum_header") {
                         CurriculumOverviewCard(
                             appStrings = appStrings,
@@ -337,6 +350,17 @@ fun HomePathScreen(
                             }
                         }
                     }
+                    }
+
+                    if (isExpanded) {
+                        HomeSupportingPane(
+                            course = course,
+                            progress = progress,
+                            onOpenLanguagePicker = onOpenLanguagePicker,
+                            onOpenQuests = onOpenQuests,
+                            modifier = Modifier.weight(0.85f)
+                        )
+                    }
                 }
             }
         }
@@ -402,7 +426,7 @@ private fun CurriculumOverviewCard(
             modifier = Modifier
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color(0xFF0E1226), Color(0xFF1A1F42), Color(0xFF131830))
+                        colors = listOf(Color(0xFF0A1333), Color(0xFF162152), Color(0xFF1E1947))
                     )
                 )
                 .padding(18.dp),
@@ -421,7 +445,7 @@ private fun CurriculumOverviewCard(
                         text = if (nickname.isNotBlank()) "${appStrings.pathGreetingPrefix}, $nickname!" else courseName,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFFFF8F1),
+                        color = Color(0xFFF5F7FF),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

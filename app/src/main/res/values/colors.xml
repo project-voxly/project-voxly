@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
+    <color name="voxly_navy">#FF0A1333</color>
+    <color name="voxly_porcelain">#FFF8F9FC</color>
+    <color name="voxly_blue">#FF3E63F5</color>
+    <color name="voxly_cyan">#FF22B8F0</color>
+    <color name="voxly_violet">#FF6561F2</color>
+    <color name="voxly_coral">#FFF7716D</color>
+    <color name="purple_200">#FFC5B8FF</color>
+    <color name="purple_500">#FF6561F2</color>
+    <color name="purple_700">#FF3E63F5</color>
+    <color name="teal_200">#FF22B8F0</color>
+    <color name="teal_700">#FF0E7FC2</color>
+    <color name="black">#FF0A1333</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

@@ -87,6 +87,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.example.ui.components.TactileButton
+import com.example.ui.components.voxlyPrismBrush
 import com.example.ui.theme.LocalLingoColors
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -312,14 +313,14 @@ fun AuthScreen(
                 // Hero Reference Photo + Sleek Emblem Strip
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = Color(0xFF171A3D),
-                    border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.14f)),
+                    color = Color(0xFF0A1333),
+                    border = BorderStroke(1.5.dp, voxlyPrismBrush(alpha = 0.55f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Image(
                             painter = painterResource(id = R.drawable.img_signin_reference),
-                            contentDescription = "LingoHop Kayıt ve Giriş Görseli",
+                            contentDescription = "Voxly Kayıt ve Giriş Görseli",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -333,8 +334,8 @@ fun AuthScreen(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0x6613112B),
-                                            Color(0xDD13112B)
+                                            Color(0x550A1333),
+                                            Color(0xE00A1333)
                                         )
                                     )
                                 )
@@ -347,17 +348,24 @@ fun AuthScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                                contentDescription = "LingoHop Logosu",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color(0xFFF8F9FC),
+                                border = BorderStroke(1.5.dp, voxlyPrismBrush()),
+                                modifier = Modifier.size(54.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_logo_voxly_mark),
+                                    contentDescription = "Voxly Logosu",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(7.dp)
+                                )
+                            }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "LingoHop",
+                                    text = "Voxly",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color.White
@@ -409,7 +417,7 @@ fun AuthScreen(
                                 color = Color.White
                             )
                             Text(
-                                text = "Hesap açmadan tüm dersleri, mini oyunları ve LingoHop Agent'ı kullan.",
+                                text = "Hesap açmadan tüm dersleri, mini oyunları ve Voxly Rehber'i kullan.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = 0.92f)
                             )

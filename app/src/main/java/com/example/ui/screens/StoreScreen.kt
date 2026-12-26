@@ -143,13 +143,13 @@ fun StoreScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Storefront,
-                                contentDescription = if (isTr) "LingoHop Mağazası" else "LingoHop Store",
+                                contentDescription = if (isTr) "Voxly Mağazası" else "Voxly Store",
                                 tint = lingoColors.amberGold
                             )
                         }
                         Column {
                             Text(
-                                text = if (isTr) "LingoHop Mağaza" else "LingoHop Store",
+                                text = if (isTr) "Voxly Mağaza" else "Voxly Store",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White
@@ -605,13 +605,13 @@ private fun SubscriptionPassCard(
     val perks = when (sku) {
         StoreSubscriptionSku.PRIVATE_LESSONS -> if (isTr) {
             listOf(
-                "Hoppy ile canlı görüntülü 1'e 1 yapay zeka Özel Ders açılır",
+                "Hoppy ile canlı görüntülü 1'e 1 Özel Ders açılır",
                 "Gramer, Konuşma Rol Yapma, Telaffuz & Çeviri Koçu",
                 "+100 Hoş Geldin Altını hediye • Sabit öğrenci fiyatı ₺15/ay"
             )
         } else {
             listOf(
-                "Unlocks live video 1-on-1 AI Private Lessons with Hoppy",
+                "Unlocks live video 1-on-1 Private Lessons with Hoppy",
                 "Grammar, Speaking Roleplay, Pronunciation & Translation Coach",
                 "+100 Bonus Gold Coins • Fixed student price ₺15/mo"
             )

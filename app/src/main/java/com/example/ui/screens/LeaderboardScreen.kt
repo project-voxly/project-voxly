@@ -5,15 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -21,10 +25,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -32,32 +39,37 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.AppUiStrings
 import com.example.data.LeaderboardEntryDoc
+import com.example.data.LeagueTier
+import com.example.data.PendingLeagueReward
 import com.example.data.PlanTier
+import com.example.data.RankedLeagueMember
 import com.example.data.StudyTeamDoc
+import com.example.data.UserProgress
+import com.example.data.WeeklyLeagueLogic
 import com.example.ui.CloudUiState
-import com.example.ui.theme.LocalLingoColors
-
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.RocketLaunch
-import androidx.compose.ui.platform.LocalContext
+import com.example.ui.components.LeagueTierLadderCard
+import com.example.ui.components.LeagueZoneDividerHeader
 import com.example.ui.components.LuxuryAccentHairline
 import com.example.ui.components.TactileButton
 import com.example.ui.components.UserAvatarBadge
-import com.example.ui.components.liquidGlassBackdrop
+import com.example.ui.components.WeeklyLeagueHeroCard
+import com.example.ui.components.animatedLiquidGlassBackdrop
+import com.example.ui.components.liquidGlassCard
 import com.example.ui.components.luxuryHeaderBackground
 import com.example.ui.components.openExternalUrlSafely
+import com.example.ui.theme.LocalLingoColors
 
 @Composable
 fun LeaderboardScreen(
@@ -68,18 +80,36 @@ fun LeaderboardScreen(
     onToggleMode: (Boolean) -> Unit,
     leaderboardState: CloudUiState<List<LeaderboardEntryDoc>>,
     publicTeamsState: CloudUiState<List<StudyTeamDoc>>,
+    progress: UserProgress = UserProgress(),
+    uiLangCode: String = "tr",
     isGuestMode: Boolean = false,
     localXp: Int = 0,
     localStreak: Int = 0,
+    statusMessage: String? = null,
+    onClaimLeagueReward: (PendingLeagueReward) -> Unit = {},
     onSignInToUnlock: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val lingoColors = LocalLingoColors.current
+    val isTurkish = uiLangCode.equals("tr", ignoreCase = true)
+    val pendingReward = remember(
+        progress.pendingLeagueRewardWeekKey,
+        progress.lastClaimedLeagueWeekKey,
+        progress.pendingLeagueRewardTier,
+        progress.pendingLeagueRewardXp
+    ) {
+        WeeklyLeagueLogic.buildRewardForPreviousWeek(
+            completedWeekId = progress.pendingLeagueRewardWeekKey,
+            lastClaimedWeekId = progress.lastClaimedLeagueWeekKey,
+            earnedTier = LeagueTier.fromRaw(progress.pendingLeagueRewardTier),
+            lastWeekXp = progress.pendingLeagueRewardXp
+        )
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .liquidGlassBackdrop(
+            .animatedLiquidGlassBackdrop(
                 baseColor = MaterialTheme.colorScheme.background,
                 primaryOrb = lingoColors.amberGold,
                 secondaryOrb = lingoColors.indigo,
@@ -161,29 +191,142 @@ fun LeaderboardScreen(
             }
         }
 
-        Box(
+        if (!statusMessage.isNullOrBlank()) {
+            Surface(
+                color = lingoColors.emerald.copy(alpha = 0.18f),
+                border = BorderStroke(1.dp, lingoColors.emerald.copy(alpha = 0.5f)),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = lingoColors.emerald,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = statusMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
-            contentAlignment = Alignment.TopCenter
+                .weight(1f)
         ) {
-            if (isGuestMode || currentUserId.isBlank()) {
-                GuestLeaderboardContent(
-                    localXp = localXp,
-                    localStreak = localStreak,
-                    onSignInToUnlock = onSignInToUnlock
-                )
-            } else if (clubsMode) {
-                ClubsLeaderboardContent(
-                    currentTeamId = currentTeamId,
-                    appStrings = appStrings,
-                    publicTeamsState = publicTeamsState
-                )
+            val isExpanded = maxWidth >= 840.dp
+
+            if (isExpanded) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(0.92f)
+                            .fillMaxHeight(),
+                        contentPadding = PaddingValues(vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        item(key = "side_league_hero") {
+                            WeeklyLeagueHeroCard(
+                                progress = progress,
+                                isTurkish = isTurkish,
+                                pendingReward = pendingReward,
+                                onClaimReward = onClaimLeagueReward
+                            )
+                        }
+                        item(key = "side_tier_ladder") {
+                            LeagueTierLadderCard(
+                                currentTier = progress.leagueTierEnum,
+                                isTurkish = isTurkish
+                            )
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1.30f)
+                            .fillMaxHeight()
+                    ) {
+                        if (isGuestMode || currentUserId.isBlank()) {
+                            GuestLeaderboardContent(
+                                progress = progress,
+                                isTurkish = isTurkish,
+                                localXp = localXp,
+                                localStreak = localStreak,
+                                showLeagueCards = false,
+                                pendingReward = pendingReward,
+                                onClaimLeagueReward = onClaimLeagueReward,
+                                onSignInToUnlock = onSignInToUnlock
+                            )
+                        } else if (clubsMode) {
+                            ClubsLeaderboardContent(
+                                currentTeamId = currentTeamId,
+                                appStrings = appStrings,
+                                publicTeamsState = publicTeamsState
+                            )
+                        } else {
+                            LearnersLeaderboardContent(
+                                currentUserId = currentUserId,
+                                progress = progress,
+                                isTurkish = isTurkish,
+                                showLeagueCards = false,
+                                pendingReward = pendingReward,
+                                onClaimLeagueReward = onClaimLeagueReward,
+                                leaderboardState = leaderboardState
+                            )
+                        }
+                    }
+                }
             } else {
-                LearnersLeaderboardContent(
-                    currentUserId = currentUserId,
-                    leaderboardState = leaderboardState
-                )
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    if (isGuestMode || currentUserId.isBlank()) {
+                        GuestLeaderboardContent(
+                            progress = progress,
+                            isTurkish = isTurkish,
+                            localXp = localXp,
+                            localStreak = localStreak,
+                            showLeagueCards = true,
+                            pendingReward = pendingReward,
+                            onClaimLeagueReward = onClaimLeagueReward,
+                            onSignInToUnlock = onSignInToUnlock
+                        )
+                    } else if (clubsMode) {
+                        ClubsLeaderboardContent(
+                            currentTeamId = currentTeamId,
+                            appStrings = appStrings,
+                            publicTeamsState = publicTeamsState
+                        )
+                    } else {
+                        LearnersLeaderboardContent(
+                            currentUserId = currentUserId,
+                            progress = progress,
+                            isTurkish = isTurkish,
+                            showLeagueCards = true,
+                            pendingReward = pendingReward,
+                            onClaimLeagueReward = onClaimLeagueReward,
+                            leaderboardState = leaderboardState
+                        )
+                    }
+                }
             }
         }
     }
@@ -191,45 +334,67 @@ fun LeaderboardScreen(
 
 @Composable
 private fun GuestLeaderboardContent(
+    progress: UserProgress,
+    isTurkish: Boolean,
     localXp: Int,
     localStreak: Int,
+    showLeagueCards: Boolean,
+    pendingReward: PendingLeagueReward?,
+    onClaimLeagueReward: (PendingLeagueReward) -> Unit,
     onSignInToUnlock: () -> Unit
 ) {
     val lingoColors = LocalLingoColors.current
     LazyColumn(
         modifier = Modifier
-            .widthIn(max = 600.dp)
+            .widthIn(max = 620.dp)
             .fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        if (showLeagueCards) {
+            item(key = "guest_league_hero") {
+                WeeklyLeagueHeroCard(
+                    progress = progress,
+                    isTurkish = isTurkish,
+                    pendingReward = pendingReward,
+                    onClaimReward = onClaimLeagueReward
+                )
+            }
+        }
+
         item(key = "guest_score_card") {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = lingoColors.navyDeep,
-                modifier = Modifier.fillMaxWidth()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassCard(
+                        isDark = lingoColors.isDark,
+                        accent = lingoColors.amberGold,
+                        shape = RoundedCornerShape(20.dp)
+                    )
             ) {
                 Row(
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "YEREL MİSAFİR SKORUN",
+                            text = if (isTurkish) "YEREL MİSAFİR SKORUN" else "LOCAL GUEST SCORE",
                             style = MaterialTheme.typography.labelMedium,
-                            color = lingoColors.amberGoldSoft
+                            color = lingoColors.amberGoldDark
                         )
                         Text(
                             text = "$localXp XP",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "$localStreak günlük çalışma serisi",
+                            text = if (isTurkish) "$localStreak günlük çalışma serisi" else "$localStreak-day streak",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.8f)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Box(
@@ -251,23 +416,30 @@ private fun GuestLeaderboardContent(
         }
 
         item(key = "guest_cloud_leaderboard_cta") {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.5.dp, lingoColors.border),
-                modifier = Modifier.fillMaxWidth()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .liquidGlassCard(
+                        isDark = lingoColors.isDark,
+                        accent = lingoColors.coral,
+                        shape = RoundedCornerShape(20.dp)
+                    )
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Küresel & Kulüp Sıralamasına Katıl",
+                        text = if (isTurkish) "Küresel & Haftalık Lige Katıl" else "Join Global & Weekly League",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Şu anda misafir olarak cihazında ilerliyorsun. Giriş yaptığında kazandığın tüm XP'ler buluta aktarılır ve diğer oyuncular ile kulüpler arasında sıralanırsın!",
+                        text = if (isTurkish) {
+                            "Şu anda misafir olarak cihazında ilerliyorsun. Giriş yaptığında kazandığın haftalık XP'ler buluta aktarılır ve diğer öğrencilerle lig yarışı yaparsın!"
+                        } else {
+                            "You are progressing locally as a guest. Sign in to sync your weekly XP and compete in live league tiers!"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -284,9 +456,18 @@ private fun GuestLeaderboardContent(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("GİRİŞ YAP VE SIRALAMAYA GİR")
+                        Text(if (isTurkish) "GİRİŞ YAP VE LİGE KATIL" else "SIGN IN TO COMPETE")
                     }
                 }
+            }
+        }
+
+        if (showLeagueCards) {
+            item(key = "guest_tier_ladder") {
+                LeagueTierLadderCard(
+                    currentTier = progress.leagueTierEnum,
+                    isTurkish = isTurkish
+                )
             }
         }
     }
@@ -303,7 +484,7 @@ private fun LeaderboardModePill(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .height(42.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) lingoColors.coral else Color.Transparent)
             .clickable(onClick = onClick)
@@ -320,9 +501,16 @@ private fun LeaderboardModePill(
 @Composable
 private fun LearnersLeaderboardContent(
     currentUserId: String,
+    progress: UserProgress,
+    isTurkish: Boolean,
+    showLeagueCards: Boolean,
+    pendingReward: PendingLeagueReward?,
+    onClaimLeagueReward: (PendingLeagueReward) -> Unit,
     leaderboardState: CloudUiState<List<LeaderboardEntryDoc>>
 ) {
     val lingoColors = LocalLingoColors.current
+    val currentWeekId = remember { WeeklyLeagueLogic.currentWeekId() }
+
     when (leaderboardState) {
         CloudUiState.Loading -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -346,18 +534,34 @@ private fun LearnersLeaderboardContent(
         }
 
         is CloudUiState.Success -> {
-            val entries = leaderboardState.data.distinctBy { it.userId }
-            val myIndex = entries.indexOfFirst { it.userId == currentUserId }
+            val ranked = remember(leaderboardState.data, currentWeekId, currentUserId) {
+                WeeklyLeagueLogic.rankEntries(
+                    entries = leaderboardState.data.distinctBy { it.userId },
+                    currentWeekId = currentWeekId,
+                    currentUserId = currentUserId
+                )
+            }
+            val me = ranked.firstOrNull { it.isCurrentUser }
 
             LazyColumn(
                 modifier = Modifier
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = 640.dp)
                     .fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (myIndex >= 0) {
-                    val me = entries[myIndex]
+                if (showLeagueCards) {
+                    item(key = "weekly_league_hero") {
+                        WeeklyLeagueHeroCard(
+                            progress = progress,
+                            isTurkish = isTurkish,
+                            pendingReward = pendingReward,
+                            onClaimReward = onClaimLeagueReward
+                        )
+                    }
+                }
+
+                if (me != null) {
                     item(key = "my_rank_summary") {
                         Surface(
                             shape = RoundedCornerShape(18.dp),
@@ -371,12 +575,12 @@ private fun LearnersLeaderboardContent(
                             ) {
                                 Column {
                                     Text(
-                                        text = "SIRALAMAN",
+                                        text = if (isTurkish) "BU HAFTAKİ SIRAN" else "YOUR WEEKLY RANK",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = lingoColors.amberGoldSoft
                                     )
                                     Text(
-                                        text = "#${myIndex + 1} • ${me.nickname}",
+                                        text = "#${me.rank} • ${me.entry.nickname}",
                                         style = MaterialTheme.typography.headlineSmall,
                                         color = Color.White
                                     )
@@ -397,7 +601,7 @@ private fun LearnersLeaderboardContent(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Text(
-                                            text = "${me.totalXp} XP",
+                                            text = "${me.effectiveWeeklyXp} XP",
                                             style = MaterialTheme.typography.labelLarge,
                                             color = Color.White
                                         )
@@ -408,16 +612,23 @@ private fun LearnersLeaderboardContent(
                     }
                 }
 
-                if (entries.isEmpty()) {
+                if (ranked.isEmpty()) {
                     item(key = "leaderboard_empty") {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.5.dp, lingoColors.border),
-                            modifier = Modifier.fillMaxWidth()
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .liquidGlassCard(
+                                    isDark = lingoColors.isDark,
+                                    accent = lingoColors.amberGold,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
                         ) {
                             Text(
-                                text = "İlk aşamayı veya mini oyunu tamamla ve liderlik tablosunda #1 ol!",
+                                text = if (isTurkish) {
+                                    "İlk aşamayı veya mini oyunu tamamla ve haftalık ligde #1 ol!"
+                                } else {
+                                    "Complete your first stage or mini-game to take #1 in the weekly league!"
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(16.dp)
@@ -426,13 +637,31 @@ private fun LearnersLeaderboardContent(
                     }
                 } else {
                     itemsIndexed(
-                        items = entries,
-                        key = { _, entry -> entry.userId }
-                    ) { index, entry ->
-                        LeaderboardRow(
-                            rank = index + 1,
-                            entry = entry,
-                            isCurrentUser = entry.userId == currentUserId
+                        items = ranked,
+                        key = { _, item -> item.entry.userId }
+                    ) { index, member ->
+                        val prevZone = ranked.getOrNull(index - 1)?.zone
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (index == 0 || prevZone != member.zone) {
+                                LeagueZoneDividerHeader(
+                                    zone = member.zone,
+                                    isTurkish = isTurkish
+                                )
+                            }
+                            LeaderboardRow(
+                                member = member,
+                                isTurkish = isTurkish
+                            )
+                        }
+                    }
+                }
+
+                if (showLeagueCards) {
+                    item(key = "league_tier_ladder") {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        LeagueTierLadderCard(
+                            currentTier = progress.leagueTierEnum,
+                            isTurkish = isTurkish
                         )
                     }
                 }
@@ -476,7 +705,7 @@ private fun ClubsLeaderboardContent(
 
             LazyColumn(
                 modifier = Modifier
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = 640.dp)
                     .fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -526,11 +755,14 @@ private fun ClubsLeaderboardContent(
 
                 if (clubs.isEmpty()) {
                     item(key = "clubs_empty") {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.5.dp, lingoColors.border),
-                            modifier = Modifier.fillMaxWidth()
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .liquidGlassCard(
+                                    isDark = lingoColors.isDark,
+                                    accent = lingoColors.indigo,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
                         ) {
                             Text(
                                 text = "Takım sekmesinden bir Kulüp kur veya katıl, Kulüp Oyunları oynayıp kulübünü burada göster!",
@@ -573,23 +805,25 @@ private fun ClubLeaderboardRow(
         else -> lingoColors.border
     }
 
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (isMyClub) lingoColors.selectedBg else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = if (isMyClub || rank <= 3) 2.dp else 1.5.dp,
-            color = when {
-                isMyClub -> lingoColors.royalBlue
-                rank == 1 -> lingoColors.amberGold
-                else -> lingoColors.border
-            }
-        ),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .liquidGlassCard(
+                isDark = lingoColors.isDark,
+                accent = when {
+                    isMyClub -> lingoColors.royalBlue
+                    rank == 1 -> lingoColors.amberGold
+                    else -> Color.White
+                },
+                shape = RoundedCornerShape(16.dp),
+                borderWidth = if (isMyClub || rank <= 3) 1.6.dp else 1.dp
+            )
             .testTag("club_leaderboard_row_${club.id}")
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -682,12 +916,15 @@ private fun ClubLeaderboardRow(
 
 @Composable
 private fun LeaderboardRow(
-    rank: Int,
-    entry: LeaderboardEntryDoc,
-    isCurrentUser: Boolean
+    member: RankedLeagueMember,
+    isTurkish: Boolean
 ) {
     val lingoColors = LocalLingoColors.current
+    val entry = member.entry
+    val rank = member.rank
+    val isCurrentUser = member.isCurrentUser
     val isPro = PlanTier.fromRaw(entry.planTier) == PlanTier.PRO
+    val tier = LeagueTier.fromRaw(entry.leagueTier)
     val medalColor = when (rank) {
         1 -> lingoColors.amberGold
         2 -> lingoColors.royalBlue
@@ -695,23 +932,25 @@ private fun LeaderboardRow(
         else -> lingoColors.border
     }
 
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (isCurrentUser) lingoColors.selectedBg else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = if (isCurrentUser || rank <= 3) 2.dp else 1.5.dp,
-            color = when {
-                isCurrentUser -> lingoColors.royalBlue
-                rank == 1 -> lingoColors.amberGold
-                else -> lingoColors.border
-            }
-        ),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .liquidGlassCard(
+                isDark = lingoColors.isDark,
+                accent = when {
+                    isCurrentUser -> lingoColors.royalBlue
+                    rank == 1 -> lingoColors.amberGold
+                    else -> Color(tier.accentHex)
+                },
+                shape = RoundedCornerShape(16.dp),
+                borderWidth = if (isCurrentUser || rank <= 3) 1.6.dp else 1.dp
+            )
             .testTag("leaderboard_row_${entry.userId}")
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -758,7 +997,11 @@ private fun LeaderboardRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = if (isCurrentUser) "${entry.nickname} (Sen)" else entry.nickname,
+                            text = if (isCurrentUser) {
+                                "${entry.nickname} (${if (isTurkish) "Sen" else "You"})"
+                            } else {
+                                entry.nickname
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -799,16 +1042,22 @@ private fun LeaderboardRow(
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        Text(text = tier.emoji, style = MaterialTheme.typography.labelSmall)
                         Icon(
                             imageVector = Icons.Rounded.LocalFireDepartment,
                             contentDescription = null,
                             tint = lingoColors.coral,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = "${entry.dailyStreak} günlük seri",
+                            text = if (isTurkish) "${entry.dailyStreak}g seri" else "${entry.dailyStreak}d",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "• ${entry.totalXp} XP",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -821,7 +1070,7 @@ private fun LeaderboardRow(
                 color = lingoColors.selectedBg
             ) {
                 Text(
-                    text = "${entry.totalXp} XP",
+                    text = "${member.effectiveWeeklyXp} XP",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = lingoColors.royalBlue,

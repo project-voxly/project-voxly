@@ -112,8 +112,18 @@ data class UserProgress(
     val youtubeUrl: String = "",
     val instagramHandle: String = "",
     val websiteUrl: String = "",
-    val redeemedSecretCodes: Set<String> = emptySet()
+    val redeemedSecretCodes: Set<String> = emptySet(),
+    val weeklyXp: Int = 0,
+    val weeklyEpochKey: String = "",
+    val leagueTier: String = LeagueTier.BRONZE.name,
+    val lastClaimedLeagueWeekKey: String = "",
+    val pendingLeagueRewardWeekKey: String = "",
+    val pendingLeagueRewardXp: Int = 0,
+    val pendingLeagueRewardTier: String = LeagueTier.BRONZE.name,
+    val dailyGoalXp: Int = 50
 ) {
+    val leagueTierEnum: LeagueTier
+        get() = LeagueTier.fromRaw(leagueTier)
     val planTierEnum: PlanTier
         get() = PlanTier.fromRaw(activePlanTier)
 
@@ -189,6 +199,15 @@ class ProgressRepository(private val context: Context) {
         val INSTAGRAM_HANDLE = stringPreferencesKey("instagram_handle")
         val WEBSITE_URL = stringPreferencesKey("website_url")
         val REDEEMED_SECRET_CODES = stringSetPreferencesKey("redeemed_secret_codes")
+        val WEEKLY_XP = intPreferencesKey("weekly_xp")
+        val WEEKLY_EPOCH_KEY = stringPreferencesKey("weekly_epoch_key")
+        val LEAGUE_TIER = stringPreferencesKey("league_tier")
+        val LAST_CLAIMED_LEAGUE_WEEK = stringPreferencesKey("last_claimed_league_week")
+        val PENDING_LEAGUE_REWARD_WEEK = stringPreferencesKey("pending_league_reward_week")
+        val PENDING_LEAGUE_REWARD_XP = intPreferencesKey("pending_league_reward_xp")
+        val PENDING_LEAGUE_REWARD_TIER = stringPreferencesKey("pending_league_reward_tier")
+        val DAILY_GOAL_XP = intPreferencesKey("daily_goal_xp")
+        val POST_REGISTRATION_INTRO_UNLOCKED = booleanPreferencesKey("post_registration_intro_unlocked")
         val SCHEMA_VERSION = intPreferencesKey("schema_version")
     }
 
@@ -283,7 +302,19 @@ class ProgressRepository(private val context: Context) {
             youtubeUrl = prefs.safeGet(Keys.YOUTUBE_URL, ""),
             instagramHandle = prefs.safeGet(Keys.INSTAGRAM_HANDLE, ""),
             websiteUrl = prefs.safeGet(Keys.WEBSITE_URL, ""),
-            redeemedSecretCodes = prefs.safeGet(Keys.REDEEMED_SECRET_CODES, emptySet())
+            redeemedSecretCodes = prefs.safeGet(Keys.REDEEMED_SECRET_CODES, emptySet()),
+            weeklyXp = if (prefs.safeGet(Keys.WEEKLY_EPOCH_KEY, "") == WeeklyLeagueLogic.currentWeekId()) {
+                prefs.safeGet(Keys.WEEKLY_XP, 0)
+            } else {
+                0
+            },
+            weeklyEpochKey = WeeklyLeagueLogic.currentWeekId(),
+            leagueTier = prefs.safeGet(Keys.LEAGUE_TIER, LeagueTier.BRONZE.name),
+            lastClaimedLeagueWeekKey = prefs.safeGet(Keys.LAST_CLAIMED_LEAGUE_WEEK, ""),
+            pendingLeagueRewardWeekKey = prefs.safeGet(Keys.PENDING_LEAGUE_REWARD_WEEK, ""),
+            pendingLeagueRewardXp = prefs.safeGet(Keys.PENDING_LEAGUE_REWARD_XP, 0),
+            pendingLeagueRewardTier = prefs.safeGet(Keys.PENDING_LEAGUE_REWARD_TIER, LeagueTier.BRONZE.name),
+            dailyGoalXp = prefs.safeGet(Keys.DAILY_GOAL_XP, 50).coerceAtLeast(20)
         )
     }
 
@@ -291,9 +322,26 @@ class ProgressRepository(private val context: Context) {
         prefs.safeGet(Keys.GUEST_MODE_ACTIVE, false)
     }
 
+    val registrationCompleteFlow: Flow<Boolean> = safeDataFlow.map { prefs ->
+        prefs.safeGet(Keys.POST_REGISTRATION_INTRO_UNLOCKED, false)
+    }
+
+    val soundEnabledFlow: Flow<Boolean> = safeDataFlow.map { prefs ->
+        prefs.safeGet(Keys.SOUND_ENABLED, true)
+    }
+
+    suspend fun setRegistrationComplete(complete: Boolean) {
+        context.lingoProgressDataStore.edit { prefs ->
+            prefs[Keys.POST_REGISTRATION_INTRO_UNLOCKED] = complete
+        }
+    }
+
     suspend fun setGuestMode(active: Boolean, displayName: String? = null) {
         context.lingoProgressDataStore.edit { prefs ->
             prefs[Keys.GUEST_MODE_ACTIVE] = active
+            if (active) {
+                prefs[Keys.POST_REGISTRATION_INTRO_UNLOCKED] = true
+            }
             if (!displayName.isNullOrBlank()) {
                 prefs[Keys.GUEST_DISPLAY_NAME] = displayName.trim()
             }
@@ -321,6 +369,9 @@ class ProgressRepository(private val context: Context) {
                 return@edit
             }
 
+            if (profile.onboardingDone) {
+                prefs[Keys.POST_REGISTRATION_INTRO_UNLOCKED] = true
+            }
             if (prevUid != uid) {
                 val localPlacedIds = if (prevUid == null && (prefs[Keys.ENGLISH_PLACEMENT_CHOSEN] == true)) {
                     prefs[Keys.COMPLETED_LESSON_IDS] ?: emptySet()
@@ -448,6 +499,7 @@ class ProgressRepository(private val context: Context) {
             prefs[Keys.DAILY_LESSONS_TODAY] = prevDailyLessons + 1
             prefs[Keys.DAILY_GAMES_TODAY] = prevDailyGames
             prefs[Keys.CLAIMED_QUEST_IDS_TODAY] = prevClaimed
+            applyWeeklyXpRollover(prefs, earnedXp)
         }
     }
 
@@ -501,6 +553,7 @@ class ProgressRepository(private val context: Context) {
             prefs[Keys.DAILY_LESSONS_TODAY] = prevDailyLessons
             prefs[Keys.DAILY_GAMES_TODAY] = prevDailyGames + (if (countedAsGame) 1 else 0)
             prefs[Keys.CLAIMED_QUEST_IDS_TODAY] = prevClaimed
+            applyWeeklyXpRollover(prefs, earnedXp)
         }
     }
 
@@ -534,8 +587,49 @@ class ProgressRepository(private val context: Context) {
             prefs[Keys.DAILY_LESSONS_TODAY] = prevDailyLessons
             prefs[Keys.DAILY_GAMES_TODAY] = prevDailyGames
             prefs[Keys.CLAIMED_QUEST_IDS_TODAY] = prevClaimed + questId
+            applyWeeklyXpRollover(prefs, bonusXp)
         }
         return claimedNow
+    }
+
+    private fun applyWeeklyXpRollover(
+        prefs: androidx.datastore.preferences.core.MutablePreferences,
+        earnedXp: Int
+    ) {
+        if (earnedXp <= 0) return
+        val currentWeek = WeeklyLeagueLogic.currentWeekId()
+        val storedWeek = prefs[Keys.WEEKLY_EPOCH_KEY] ?: ""
+        val storedTier = LeagueTier.fromRaw(prefs[Keys.LEAGUE_TIER])
+        if (storedWeek.isNotBlank() && storedWeek != currentWeek) {
+            val prevWeeklyXp = prefs[Keys.WEEKLY_XP] ?: 0
+            val lastClaimed = prefs[Keys.LAST_CLAIMED_LEAGUE_WEEK] ?: ""
+            if (prevWeeklyXp > 0 && storedWeek != lastClaimed) {
+                prefs[Keys.PENDING_LEAGUE_REWARD_WEEK] = storedWeek
+                prefs[Keys.PENDING_LEAGUE_REWARD_XP] = prevWeeklyXp
+                prefs[Keys.PENDING_LEAGUE_REWARD_TIER] = storedTier.name
+            }
+            prefs[Keys.WEEKLY_EPOCH_KEY] = currentWeek
+            prefs[Keys.WEEKLY_XP] = earnedXp
+        } else {
+            prefs[Keys.WEEKLY_EPOCH_KEY] = currentWeek
+            prefs[Keys.WEEKLY_XP] = (prefs[Keys.WEEKLY_XP] ?: 0) + earnedXp
+        }
+    }
+
+    suspend fun claimWeeklyLeagueReward(reward: PendingLeagueReward): Boolean {
+        var claimed = false
+        context.lingoProgressDataStore.edit { prefs ->
+            val lastClaimed = prefs[Keys.LAST_CLAIMED_LEAGUE_WEEK] ?: ""
+            if (lastClaimed == reward.completedWeekId) return@edit
+            claimed = true
+            prefs[Keys.LAST_CLAIMED_LEAGUE_WEEK] = reward.completedWeekId
+            prefs[Keys.PENDING_LEAGUE_REWARD_WEEK] = ""
+            prefs[Keys.PENDING_LEAGUE_REWARD_XP] = 0
+            prefs[Keys.LEAGUE_TIER] = reward.promotedTo.name
+            prefs[Keys.GOLD_COINS] = (prefs[Keys.GOLD_COINS] ?: 0) + reward.coinsReward
+            prefs[Keys.TOTAL_XP] = (prefs[Keys.TOTAL_XP] ?: 0) + reward.xpReward
+        }
+        return claimed
     }
 
     suspend fun claimMilestoneReward(

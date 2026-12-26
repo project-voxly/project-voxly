@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -41,11 +42,12 @@ import com.example.ui.components.TactileButton
 import com.example.ui.components.liquidGlassBackdrop
 import com.example.ui.components.liquidGlassCard
 import com.example.ui.components.luxuryMetallicBorder
+import com.example.ui.components.voxlyPrismBorder
 import com.example.ui.theme.LocalLingoColors
 
 /**
  * Calm Liquid Glass welcome screen shown immediately after accepting the rules,
- * inviting the learner into the automatic Gemini placement quiz (no manual level selection).
+ * inviting the learner into the automatic placement quiz (no manual level selection).
  */
 @Composable
 fun WelcomeGreetingScreen(
@@ -107,21 +109,23 @@ fun WelcomeGreetingScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(32.dp),
+                        color = Color(0xFFF8F9FC),
                         shadowElevation = 14.dp,
                         modifier = Modifier
-                            .size(116.dp)
-                            .luxuryMetallicBorder(
-                                accent = lingoColors.amberGold,
-                                width = 1.6.dp,
+                            .size(120.dp)
+                            .voxlyPrismBorder(
+                                width = 2.dp,
                                 shape = RoundedCornerShape(32.dp),
-                                topHighlightAlpha = 0.72f
+                                alpha = 0.88f
                             )
                     ) {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                            contentDescription = "LingoHop",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
+                            painter = painterResource(id = R.drawable.ic_logo_voxly_mark),
+                            contentDescription = "Voxly",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(14.dp)
                         )
                     }
 

@@ -66,6 +66,9 @@ service cloud.firestore {
              data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 30 &&
              isValidPlan(data.planTier) &&
              data.totalXp is int && data.totalXp >= 0 &&
+             (!('weeklyXp' in data) || (data.weeklyXp is int && data.weeklyXp >= 0)) &&
+             (!('weekId' in data) || (data.weekId is string && data.weekId.size() <= 16)) &&
+             (!('leagueTier' in data) || (data.leagueTier in ['BRONZE', 'SILVER', 'GOLD', 'EMERALD', 'DIAMOND'])) &&
              data.dailyStreak is int && data.dailyStreak >= 1 &&
              data.teamId is string && data.teamId.size() <= 128 &&
              (!('avatarPresetId' in data) || (data.avatarPresetId is string && data.avatarPresetId.size() <= 40)) &&
@@ -153,7 +156,7 @@ service cloud.firestore {
                          'dailyStreak', 'teamId', 'createdAt', 'updatedAt'
                        ]) &&
                        incoming().keys().hasOnly([
-                         'userId', 'nickname', 'planTier', 'totalXp',
+                         'userId', 'nickname', 'planTier', 'totalXp', 'weeklyXp', 'weekId', 'leagueTier',
                          'dailyStreak', 'teamId', 'avatarPresetId', 'youtubeUrl',
                          'createdAt', 'updatedAt'
                        ]) &&
@@ -168,8 +171,8 @@ service cloud.firestore {
                        incoming().createdAt == existing().createdAt &&
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
                        incoming().diff(existing()).affectedKeys().hasOnly([
-                         'nickname', 'planTier', 'totalXp', 'dailyStreak', 'teamId',
-                         'avatarPresetId', 'youtubeUrl', 'updatedAt'
+                         'nickname', 'planTier', 'totalXp', 'weeklyXp', 'weekId', 'leagueTier',
+                         'dailyStreak', 'teamId', 'avatarPresetId', 'youtubeUrl', 'updatedAt'
                        ]);
 
       allow delete: if isValidId(userId) && isOwner(userId);

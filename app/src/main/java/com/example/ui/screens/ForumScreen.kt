@@ -294,9 +294,9 @@ fun ForumScreen(
                                 )
                                 Text(
                                     text = if (isTr) {
-                                        "LingoHop geliştiricilerine yeni özellik önermek, bulduğun hataları bildirmek ve diğer kullanıcıların fikirlerini oylamak için hesabına giriş yap!"
+                                        "Voxly ekibine yeni özellik önermek, bulduğun hataları bildirmek ve diğer kullanıcıların fikirlerini oylamak için hesabına giriş yap!"
                                     } else {
-                                        "Sign in to propose new features, report bugs directly, and upvote ideas from other LingoHop learners!"
+                                        "Sign in to propose new features, report bugs directly, and upvote ideas from other Voxly learners!"
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant

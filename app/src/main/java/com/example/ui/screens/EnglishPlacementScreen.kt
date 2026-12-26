@@ -75,6 +75,7 @@ import com.example.ui.components.liquidGlassBackdrop
 import com.example.ui.components.liquidGlassCard
 import com.example.ui.components.luxuryHeaderBackground
 import com.example.ui.components.luxuryMetallicBorder
+import com.example.ui.components.voxlyPrismBrush
 import com.example.ui.theme.LocalLingoColors
 
 /**
@@ -276,7 +277,7 @@ fun EnglishPlacementScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("TEKRAR GEMİNİ'YE GÖNDER")
+                                    Text("TEKRAR DEĞERLENDİR")
                                 }
                             }
                         }
@@ -318,15 +319,21 @@ fun EnglishPlacementScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo_lingohop_clean),
-                            contentDescription = "LingoHop Logosu",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(58.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFF171A3D))
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = Color(0xFFF8F9FC),
+                            border = BorderStroke(1.5.dp, voxlyPrismBrush()),
+                            modifier = Modifier.size(58.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_logo_voxly_mark),
+                                contentDescription = "Voxly Logosu",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(8.dp)
+                            )
+                        }
                         Column(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             modifier = Modifier.weight(1f)
@@ -342,7 +349,7 @@ fun EnglishPlacementScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "OTOMATİK SEVİYE TESTİ • GEMİNİ AI",
+                                    text = "SEVİYE BELİRLEME TESTİ",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = lingoColors.amberGoldSoft
@@ -546,7 +553,7 @@ fun EnglishPlacementScreen(
                                         modifier = Modifier.size(44.dp)
                                     )
                                     Text(
-                                        text = "Gemini Yanıtlarını Analiz Ediyor...",
+                                        text = "Yanıtların Değerlendiriliyor...",
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.ExtraBold,
                                         textAlign = TextAlign.Center
@@ -592,7 +599,7 @@ fun EnglishPlacementScreen(
                                             tint = lingoColors.wrongText
                                         )
                                         Text(
-                                            text = "Gemini Bağlantısı Alınamadı",
+                                            text = "Değerlendirme Tamamlanamadı",
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = lingoColors.wrongText
@@ -675,7 +682,7 @@ private fun PlacementGeminiSuccessCard(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "GEMİNİ ANALİZİ • %${evaluation.confidencePercent} GÜVEN",
+                                text = "SEVİYE DEĞERLENDİRMESİ • %${evaluation.confidencePercent} UYUM",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = lingoColors.amberGoldSoft

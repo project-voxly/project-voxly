@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "LingoHop"
+rootProject.name = "Voxly"
 
 include(":app")

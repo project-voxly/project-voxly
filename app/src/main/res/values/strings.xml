@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">LingoHop</string>
+    <string name="app_name">Voxly</string>
     <string name="cd_language_badge">Seçili kurs dili</string>
     <string name="cd_streak_badge">Günlük seri</string>
     <string name="cd_xp_badge">Toplam deneyim puanı</string>
@@ -8,10 +8,14 @@
     <string name="cd_close_lesson">Aşamadan çık</string>
     <string name="cd_play_normal">Cümleyi normal hızda oynat</string>
     <string name="cd_play_slow">Cümleyi yavaş oynat</string>
-    <string name="cd_mascot_welcome">LingoHop amblemi</string>
-    <string name="cd_mascot_good_job">Yıldızlı LingoHop başarı rozeti</string>
+    <string name="cd_mascot_welcome">Voxly amblemi</string>
+    <string name="cd_mascot_good_job">Yıldızlı Voxly başarı rozeti</string>
     <string name="cd_sound_toggle">Ses efektlerini aç/kapat</string>
     <string name="cd_refill_hearts">Kalpleri yenile</string>
     <string name="cd_unit_back">Ünitelere dön</string>
     <string name="cd_flip_flashcard">Bilgi kartını çevir</string>
+    <string name="widget_wide_label">Voxly Haftalık &amp; Seri</string>
+    <string name="widget_wide_description">Günlük serini, haftalık XP puanını, lig rozetini ve hızlı ders kısayollarını gösterir.</string>
+    <string name="widget_compact_label">Voxly Seri</string>
+    <string name="widget_compact_description">Günlük serini ve hedef ilerlemeni kompakt cam kartta gösterir.</string>
 </resources>
