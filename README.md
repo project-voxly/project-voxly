@@ -1,4 +1,4 @@
-# Project Voxly
+# Project Lexi
 
 **Voxly** is an early-stage prototype for a modern mobile language-learning application designed around fast daily sessions, structured curriculum progression, and interactive practice flows. Built with a dark-mode-first interface, the project explores how learners can move smoothly between quick unit navigation, bite-sized drills, and conversational confidence without friction.
 
